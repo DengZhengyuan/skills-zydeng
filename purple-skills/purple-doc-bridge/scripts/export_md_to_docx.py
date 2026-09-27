@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import argparse
-import os
+import json
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 
 SKILL_DIR = Path(__file__).resolve().parents[1]
@@ -57,44 +58,57 @@ def flatten_callouts(text: str) -> str:
     return "\n".join(output).rstrip() + "\n"
 
 
-def read_sources(paths: list[Path]) -> str:
-    chunks: list[str] = []
-    for path in paths:
-        text = path.read_text(encoding="utf-8")
-        text = flatten_callouts(normalize_wikilinks(strip_frontmatter(text)))
-        chunks.append(text.strip())
-    return "\n\n".join(chunk for chunk in chunks if chunk) + "\n"
-
-
-def validate_relative_images(paths: list[Path]) -> None:
-    image_pattern = re.compile(r"!\[[^\]]*\]\(([^)\n]+)\)")
+def read_source_document(path: Path) -> dict:
+    """Resolve each source's images before merging Pandoc document trees."""
+    text = path.read_text(encoding="utf-8")
+    text = flatten_callouts(normalize_wikilinks(strip_frontmatter(text)))
+    result = run(["pandoc", "-f", "markdown", "-t", "json"], capture=True, input_text=text)
+    document = json.loads(result.stdout)
     missing: list[str] = []
-    for path in paths:
-        text = strip_frontmatter(path.read_text(encoding="utf-8"))
-        for raw_target in image_pattern.findall(text):
-            target = raw_target.strip().split(maxsplit=1)[0].strip("<>")
-            if not target or re.match(r"^(?:https?://|data:|#)", target):
-                continue
-            decoded = target.replace("%20", " ")
-            if not (path.parent / decoded).exists():
-                missing.append(f"{path}: {target}")
+
+    def resolve_images(node: object) -> None:
+        if isinstance(node, dict):
+            if node.get("t") == "Image":
+                target = node["c"][-1][0]
+                parsed = urlsplit(target)
+                if target and not parsed.scheme and not parsed.netloc and not target.startswith("#"):
+                    image_path = (path.parent / unquote(parsed.path)).resolve()
+                    if not image_path.is_file():
+                        missing.append(f"{path}: {target}")
+                    else:
+                        node["c"][-1][0] = str(image_path)
+            for value in node.values():
+                resolve_images(value)
+        elif isinstance(node, list):
+            for value in node:
+                resolve_images(value)
+
+    resolve_images(document)
     if missing:
         joined = "\n".join(missing)
         raise FileNotFoundError(f"unresolved relative image resources:\n{joined}")
+    return document
 
 
-def run(cmd: list[str], *, capture: bool = False) -> subprocess.CompletedProcess[str]:
+def validate_relative_images(paths: list[Path]) -> None:
+    for path in paths:
+        read_source_document(path)
+
+
+def run(cmd: list[str], *, capture: bool = False, input_text: str | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         cmd,
         check=True,
         text=True,
+        input=input_text,
         stdout=subprocess.PIPE if capture else None,
         stderr=subprocess.PIPE if capture else None,
     )
 
 
 def verify_docx(path: Path, title: str | None) -> str:
-    result = run(["pandoc", str(path), "-t", "plain"], capture=True)
+    # DOCX Title paragraphs become metadata on readback; standalone includes them.
+    result = run(["pandoc", str(path), "-t", "plain", "--standalone"], capture=True)
     plain = result.stdout.strip()
     if not plain:
         raise RuntimeError("pandoc plain-text verification returned empty output")
@@ -127,20 +141,21 @@ def build_docx(
     output = output.expanduser().resolve()
     if output.exists() and not force:
         raise FileExistsError(f"output already exists; use --force only after confirming overwrite: {output}")
+    documents = [read_source_document(source) for source in sources]
+    if not documents:
+        raise ValueError("at least one Markdown source is required")
+    document = documents[0]
+    document["blocks"] = [block for item in documents for block in item["blocks"]]
     output.parent.mkdir(parents=True, exist_ok=True)
     TEMP_ROOT.mkdir(parents=True, exist_ok=True)
-    validate_relative_images(sources)
 
     with tempfile.TemporaryDirectory(prefix="export-", dir=TEMP_ROOT) as raw_tmp:
         tmp = Path(raw_tmp)
-        clean_md = tmp / "cleaned-source.md"
+        source_json = tmp / "source.json"
         temp_docx = tmp / output.name
-        clean_md.write_text(read_sources(sources), encoding="utf-8")
+        source_json.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
 
-        cmd = ["pandoc", str(clean_md), "-o", str(temp_docx)]
-        resource_dirs = list(dict.fromkeys(str(source.parent) for source in sources))
-        if resource_dirs:
-            cmd.extend(["--resource-path", os.pathsep.join(resource_dirs)])
+        cmd = ["pandoc", str(source_json), "-f", "json", "-o", str(temp_docx)]
         if template is not None:
             cmd.extend(["--reference-doc", str(template)])
         if title:

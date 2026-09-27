@@ -1,6 +1,6 @@
 ---
 name: purple-action-board
-description: Purple Sys 行动判断 skill。用于回答“接下来该做什么”“哪些线程卡住、沉底或可能完成”，并通过候选审阅更新 `AI 行动面板`；读取 recent daily 的短期承诺、weekly、project/student logs、meeting/material notes 和面板人工修正。默认只处理主行动面板；只有用户明确要求学生板面、月度欠账、单独讨论或 long meeting 时才维护学生沟通面板。不用于普通 periodic 总结或 daily 归档。
+description: 根据 Purple Sys 证据判断下一步、阻塞和沉底线程，先审阅候选再更新 AI 行动面板。只有明确要求学生沟通面板或月度欠账时才维护学生板；不用于普通周期总结或 daily 归档。
 ---
 
 # purple-action-board
@@ -99,7 +99,7 @@ description: Purple Sys 行动判断 skill。用于回答“接下来该做什�
    - 旧条目处置
    - 新线程
    - 新短期事项
-4. 等用户逐条确认状态、位置或去留。
+4. 接受用户逐条、按编号批量或整体确认状态、位置和去留；“默认可以”“其余按建议”等明确指向当前已展示候选的回复即可覆盖对应条目，只追问未决例外。
 5. 只把确认纳入的内容按 `board-contract.md` 整体重写正式面板。
 6. 验证结构、状态、短期动作和人工输入处理结果。
 
@@ -120,7 +120,7 @@ description: Purple Sys 行动判断 skill。用于回答“接下来该做什�
 
 1. 读取所有 ongoing student logs 和现有学生沟通面板。
 2. 按 `student-review-contract.md` 生成候选。
-3. 等用户确认。
+3. 接受逐项或批量确认。当前候选已展示且本次请求明确要求更新学生面板时，“默认可以”即授权按候选写入，不再按学生逐一追问；修改 log 的 `status` 仍需单独授权。
 4. 按 `student-board-contract.md` 整体重写学生沟通面板。
 
 月度覆盖只由 `月度故事汇报` 或 `long meeting` 抵扣；`单独细节讨论` 不抵扣。超过 28 天没有有效覆盖的 ongoing 学生进入月度欠账候选。系统只能建议 `paused/closed`，不能未经授权修改 student log 状态。

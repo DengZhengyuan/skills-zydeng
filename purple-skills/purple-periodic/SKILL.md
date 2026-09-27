@@ -1,6 +1,6 @@
 ---
 name: purple-periodic
-description: Purple Sys 的 periodic 工作流 skill。用于维护和总结 daily、weekly、monthly 周期笔记，处理 daily 到 project log 的归档、idea 的采集与转移，以及按分层来源而不是扫描整个 vault 的方式完成 weekly 和 monthly 汇总。
+description: 维护 Purple Sys daily、weekly、monthly 周期笔记，将 daily 内容归档到已有 logs，并按分层来源汇总周月进展。不负责行动面板重算或 transcript 整理。
 ---
 
 # purple-periodic
@@ -87,6 +87,10 @@ Monthly 输出时必须遵守：
 
 当用户要求归档或重组 daily 内容时：
 
+- 先读目标 log 的相应日期、来源回链和已有条目，复用已归档内容，避免重复追加。
+- 先把内容写入已确认的目标，再读回核对内容、日期及来源链接；验证成功后才将 daily 中对应原条目收拢为短摘要和目标回链。目标写入失败时保留 daily 原文。
+- 中断后重试先核对两端实际文件状态；已写入的条目不重复追加，尚未成功归档的条目不从 daily 移除。
+
 - 只有在已存在对应 project 和 project log 时，才把 `今日项目推进` 中的 bullets 移入对应的 project log。
 - 当 daily 中出现学生相关沟通、进展或安排，但当前没有对应学生 log 时，先询问用户是否新建该学生 log，不要直接创建。
 - 如果用户同意新建学生 log，则必须从模板中的 student profile / `99 Template/Record/Student Log Template.md` 创建，再把当天对应内容归入新建的学生 log。
@@ -111,7 +115,7 @@ Monthly 输出时必须遵守：
 
 ## Obsidian 执行方式
 
-当用户在 live vault 中工作时，优先使用 `obsidian-cli` 读取内容。把 vault 里的模板视为章节名称和输出形状的契约。
+当用户在 live vault 中工作时，可优先使用当前可用的 `obsidian:obsidian-cli`；CLI 不可用、无法定位 vault 或不能读到内容时，使用已确认 vault 路径直接读取文件、定向搜索和编辑。CLI 或 Git 不可用本身不构成停止理由。把 vault 当前模板视为章节名称和输出形状的契约。
 
 典型动作：
 

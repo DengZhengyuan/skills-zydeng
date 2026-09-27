@@ -1,6 +1,6 @@
 ---
 name: purple-doc-bridge
-description: Purple Sys 与 Word 文档双向转换 skill。用于把 Purple Sys / Obsidian Markdown、Material、Record 或其他 vault note 导出为模板化 `.docx`，也用于把 Word `.docx` 提取、整理并写入 Purple Sys 的 `03 Material/`。适用于“转成 Word”“导出 docx”“按照课题组模板生成 Word”“把 Word 写入 Purple Sys Material”“docx 落到 Material”等场景。
+description: 将 Purple Sys / Obsidian 笔记导出为 Word DOCX，或把 DOCX 按当前模板导入 Purple Sys Material。支持课题组模板及无模板转换；不负责会议整理或周期总结。
 ---
 
 # purple-doc-bridge
@@ -14,13 +14,15 @@ description: Purple Sys 与 Word 文档双向转换 skill。用于把 Purple Sys
 - `export`：Purple Sys Markdown / note -> Word `.docx`
 - `import`：Word `.docx` -> Purple Sys `03 Material/` note
 
-优先使用 `pandoc` 做格式转换；涉及 DOCX 读取、检查或版式敏感处理时，同时使用 `$doc` skill。DOCX fallback 提取需要 `python-docx`，应使用当前任务中已确认可用的 Python 环境，不在 skill 中写死解释器路径。
+优先使用 `pandoc` 做格式转换；涉及 DOCX 读取、检查或版式敏感处理时，读取当前 skills 列表中的 `documents:documents`（Documents）skill，不依赖旧的 `$doc` 名称或插件版本路径。
+
+导出脚本需要 Pandoc；导入脚本还需要 `PyYAML`、`markdown-it-py`，文本降级提取需要 `python-docx`。先检查当前可用的 Python 环境；确实缺包时使用任务环境安装，不写死解释器路径。`python` 示例均指已确认依赖齐全的解释器。
 
 ## 固定边界
 
 - 这个 skill 只负责文档格式桥接，不替代 `purple-meeting-record` 的 transcript 整理、`purple-periodic` 的周期总结或 `purple-action-board` 的行动判断。
-- 写入 Purple Sys 前必须确认目标字段和落点；不要因为能推断就直接写入 vault。
-- 导出 Word 前必须确认输出路径和模板；不要只返回文本或临时文件。
+- 写入 Purple Sys 前准备可审阅的目标字段、落点和正文；沿用用户已经确认的内容及写入授权。只有未确认且会改变归属或写入范围的信息才需要追问。
+- 导出时沿用用户提供或已确认的路径和模板；没有模板偏好时采用下述默认值。最终交付真实 DOCX。
 - 读取 Purple Sys 时，把 vault 里的 `SYSTEM-CONVENTIONS.md` 与相关 `99 Template/Material/` 模板视为当前契约。
 - `03 Material/` 是知识输入与中间产物区；只有用户明确要求时才回填 daily 或其他 log。
 - 脚本默认拒绝覆盖已有 DOCX、Material note 或附件；只有用户明确要求覆盖时才使用 `--force`。
@@ -28,22 +30,22 @@ description: Purple Sys 与 Word 文档双向转换 skill。用于把 Purple Sys
 
 ## 工具优先级
 
-1. Markdown -> DOCX：优先用 `scripts/export_md_to_docx.py`，它会清理 Obsidian Markdown、为原 note 目录建立 Pandoc resource path，再生成并回读验证 DOCX。
-2. DOCX -> Markdown：优先用 `scripts/import_docx_to_material.py`，它会读取当前 Material 模板的 frontmatter 契约，调用 `pandoc` 提取 Markdown 和内嵌媒体，并把媒体放入同级 `images/`；失败时回退到 `python-docx` 文本提取。
-3. 版式验证：按 `$doc` skill 执行，优先渲染 DOCX；若渲染工具缺失，至少用 `pandoc -t plain` 做内容回读验证。
+1. Markdown -> DOCX：优先用 `scripts/export_md_to_docx.py`，逐个来源解析 Pandoc 文档树并解析图片绝对路径，再合并生成 DOCX，避免同名相对图片错用。
+2. DOCX -> Markdown：优先用 `scripts/import_docx_to_material.py`，按模板完整字段更新 frontmatter，提取正文和内嵌媒体。新增媒体使用 `images/<note-key>/<content-hash>-<filename>`，不同 Material 互不覆盖。
+3. 版式验证：按当前 Documents skill 执行；最低内容检查为 `pandoc -t plain --standalone`。无法渲染时明确说明只完成了内容及包结构检查，不能把它表述成页面检查。
 4. 模板：默认使用 `assets/templates/gas-solid-fluidization-template.docx`。模板登记和更新规则见 [references/template-registry.md](references/template-registry.md)。
 
 ## Export: Purple Sys Markdown -> Word
 
-### 开始前必须确认
+### 输入与默认值
 
-在执行导出前，先确认以下问题。若用户已经明确给出，不重复追问：
+先从本次请求和已有上下文确定以下信息；不把清单逐项变成用户问卷：
 
 - source note path：一个或多个 Purple Sys Markdown 文件路径。
-- output：最终 `.docx` 输出目录与文件名。
-- template：使用内置课题组模板、用户提供模板，还是不用模板。
+- output：用户指定或已确认的最终路径；未指定时默认在源文件旁使用同名 `.docx`，合并多个源文件时放在第一个源文件旁，以文档标题命名。
+- template：用户指定模板或不用模板的选择优先；否则用内置课题组模板。
 - TOC：是否加入目录；默认只有较长正式文档才加。
-- verification：需要 `$doc` 渲染级检查，还是只做 plain-text round-trip。
+- verification：根据交付要求执行 Documents 的验证流程，不要求用户选择验证技术。
 - overwrite：目标已存在时默认停止；用户明确要求覆盖后才传 `--force`。
 
 ### 默认导出流程
@@ -54,11 +56,11 @@ description: Purple Sys 与 Word 文档双向转换 skill。用于把 Purple Sys
    - `[[page]]` -> `page`，`[[page|alias]]` -> `alias`。
    - `![[file]]` -> `[attachment: file]`。
    - callout 标记展平为普通引用/文本。
-3. 在系统临时目录下生成清理后的中间 Markdown 和临时 DOCX。
-4. 用 `pandoc --reference-doc` 生成 DOCX，并把所有 source note 的父目录加入 `--resource-path`，保证相对图片可解析；用户选择不用模板时不传 `--reference-doc`。
+3. 分别解析每个来源的 Markdown 图片（含空格、URL 编码和 reference-style 链接），在合并前绑定到各自来源路径；缺图时报告并停止生成不完整成品。
+4. 在系统临时目录生成合并后的 Pandoc JSON 和临时 DOCX；用 `--reference-doc` 应用模板，用户选择不用模板时不传该参数。
 5. 验证：
-   - 最低限度：`pandoc -t plain <docx>` 能读回标题和关键章节。
-   - 若版式重要：按 `$doc` skill 渲染并检查页面。
+   - 最低限度：`pandoc -t plain --standalone <docx>` 能读回标题和关键章节，并检查包内媒体。
+   - 若版式重要：按当前 Documents skill 渲染并检查页面。
 6. 验证通过后复制到用户确认的最终路径。
 
 ### 推荐命令
@@ -76,9 +78,9 @@ python scripts/export_md_to_docx.py \
 
 ## Import: Word -> Purple Sys Material
 
-### 开始前必须确认
+### 输入与写入范围
 
-在写入 Purple Sys 前，先确认以下字段。若用户已经明确给出，不重复追问：
+先准备以下字段。已给出的字段、已审阅稿和写入授权持续有效；只询问剩余的实质缺项：
 
 - source docx：Word 文件路径。
 - vault：当前已确认的 Purple Sys vault 根目录。
@@ -90,10 +92,10 @@ python scripts/export_md_to_docx.py \
 
 ### 默认导入流程
 
-1. 读取 `SYSTEM-CONVENTIONS.md` 和目标 Material 模板，确认当前字段契约；脚本从模板 frontmatter 继承字段顺序和额外字段，并覆盖本次确认的标准字段。
-2. 用 `pandoc -f docx -t markdown --wrap=none --extract-media=...` 提取正文和内嵌媒体；把媒体整理到目标 note 同级的 `images/` 并重写链接。
-3. 如果 `pandoc` 失败，用 `python-docx` 提取段落和表格的可读文本。
-4. 对提取出的 Markdown 做结构清理：
+1. 读取 `SYSTEM-CONVENTIONS.md` 和目标 Material 模板；按完整 YAML 字段替换本次标准值，保留其他字段和顺序。模板字段是列表时继续使用列表，空 project 列表为 `[]`。
+2. 用 `pandoc -f docx -t markdown --wrap=none --extract-media=...` 提取正文和内嵌媒体；按 Material 分隔媒体路径并重写链接，不覆盖其他 note 的资源。
+3. 如果 Pandoc 不可用或转换失败，用 `python-docx` 按原顺序提取段落和表格，同时明确报告降级及可能遗漏的图片、公式、链接和格式。对照原件检查；依赖这些内容的交付不能标为完整成功。
+4. 对提取出的普通正文做结构清理；fenced 和 indented code blocks 保持原文：
    - 中文正文中的英文直引号改成中文引号，清理 `\"...\"` 这类 Word 转换转义。
    - Word 粗体章节标题改成 Markdown heading，例如 `**一、提案背景**` -> `## 一、提案背景`。
    - 中文小节标题改成 Markdown heading，例如 `（一）提案背景` -> `### （一）提案背景`。
@@ -134,9 +136,11 @@ python scripts/import_docx_to_material.py \
 - Import frontmatter 必须继承当前 Material 模板的字段契约，而不是只检查模板存在。
 - Import 中的 DOCX 内嵌媒体必须复制到目标 note 同级 `images/`，Markdown 中不得保留临时绝对路径。
 - Import 正文应尽量是原生 Markdown：章节用 `##` / `###`，列表用 `1.` 或 `-`，中文上下文使用中文引号。
-- Import 正文不应残留 Word 转换痕迹：`**一、...**` 式章节、`1、...` 式编号、tab 缩进正文或 `\"...\"` 转义引号。
+- Import 普通正文不应残留 Word 转换痕迹；代码示例中的章节、编号、缩进和引号保持原样。
 - 任何回填 daily / log / project 的行为都必须来自用户明确授权。
 - 未经明确授权，不得用 `--force` 覆盖已有 DOCX、note 或附件。
+
+脚本修改后，从本 skill 目录运行 `python -m unittest discover -s tests -v`。这些测试只使用临时目录，覆盖真实 DOCX、图片归属、字段类型、代码块、覆盖保护和回链去重。
 
 ## 典型触发语句
 

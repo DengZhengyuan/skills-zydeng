@@ -1,6 +1,6 @@
 ---
 name: lib-rc
-description: 中文 LibVault Reference Card skill。用于为已入库的 paper、thesis、manual、book、proposal 和 other document 生成、更新、校验或归档 `RC - ...` metadata 主表，维护阅读状态、ai_topics、labels、index、作者或目标对象 metadata，以及 Dataview 索引；不运行 MinerU、不移动 source 文件，也不改写正文。
+description: 为已入库 LibVault 文档生成、更新、校验或归档 Reference Card，维护 metadata、阅读状态及 Dataview 索引。不运行 MinerU、不移动 source，也不改写正文。
 ---
 
 # lib-rc
@@ -46,15 +46,7 @@ description: 中文 LibVault Reference Card skill。用于为已入库的 paper�
   - 使用 `read_status`、`topics` 和 `index`。
   - 只在证据明确时增加作者、年份等可选 metadata。
 
-## 索引规则
-
-- `ai_topics` → `02 Index/Topics/`
-- `labels` → `02 Index/Labels/`
-- `index` → `02 Index/Projects/`
-- paper/thesis `status` 与 other `read_status` → `02 Index/Reading Status/`
-- doc type → `02 Index/Doc Types/`
-
-索引目标必须是 RC，不是正文 MD。具体页面使用 Dataview 或 DataviewJS，不手写 RC 条目。
+索引目录与页面规则集中见 `rc-contract.md` 的“索引契约”；索引目标是 RC，由 Dataview 或 DataviewJS 动态查询。
 
 ## 验证
 

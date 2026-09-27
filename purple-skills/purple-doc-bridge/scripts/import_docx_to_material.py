@@ -3,12 +3,21 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
+import json
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import quote
+
+try:
+    import yaml
+    from markdown_it import MarkdownIt
+except ImportError as exc:
+    raise SystemExit("PyYAML and markdown-it-py are required; use an environment with both packages installed.") from exc
 
 
 TEMP_ROOT = Path(tempfile.gettempdir()) / "purple-doc-bridge"
@@ -49,7 +58,7 @@ def extract_with_pandoc(path: Path) -> tuple[str, list[tuple[Path, bytes]]]:
                 str(extracted),
             ]
         )
-        text = extracted.read_text(encoding="utf-8").strip()
+        text = extracted.read_text(encoding="utf-8").strip("\n")
         media_files: list[tuple[Path, bytes]] = []
         for media_path in sorted(path for path in media_root.rglob("*") if path.is_file()):
             relative = media_path.relative_to(media_root)
@@ -66,11 +75,18 @@ def extract_with_python_docx(path: Path) -> tuple[str, list[tuple[Path, bytes]]]
         raise RuntimeError("python-docx is not available for fallback extraction")
     document = docx.Document(str(path))
     parts: list[str] = []
-    for paragraph in document.paragraphs:
-        text = paragraph.text.strip()
-        if text:
-            parts.append(text)
-    for table in document.tables:
+    from docx.table import Table
+    from docx.text.paragraph import Paragraph
+
+    for element in document.element.body:
+        if element.tag.endswith("}p"):
+            text = Paragraph(element, document).text.strip()
+            if text:
+                parts.append(text)
+            continue
+        if not element.tag.endswith("}tbl"):
+            continue
+        table = Table(element, document)
         rows: list[list[str]] = []
         for row in table.rows:
             rows.append([cell.text.strip().replace("\n", " ") for cell in row.cells])
@@ -89,8 +105,14 @@ def extract_docx(path: Path) -> tuple[str, list[tuple[Path, bytes]]]:
     TEMP_ROOT.mkdir(parents=True, exist_ok=True)
     try:
         return extract_with_pandoc(path)
-    except Exception:
-        return extract_with_python_docx(path)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        fallback = extract_with_python_docx(path)
+        print(
+            f"warning: Pandoc extraction failed ({exc}); used python-docx text fallback. "
+            "Images, equations, hyperlinks and some formatting may be missing; verify against the original DOCX.",
+            file=sys.stderr,
+        )
+        return fallback
 
 
 def normalize_chinese_quotes(text: str) -> str:
@@ -111,6 +133,28 @@ def normalize_chinese_quotes(text: str) -> str:
 
 
 def normalize_markdown_structure(text: str, *, title: str) -> str:
+    """Apply prose cleanup without touching fenced or indented code blocks."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    lines = text.splitlines(keepends=True)
+    ranges = sorted(
+        token.map for token in MarkdownIt("commonmark").parse(text)
+        if token.type in {"fence", "code_block"} and token.map
+    )
+    chunks: list[str] = []
+    cursor = 0
+    for start, end in ranges:
+        if start < cursor:
+            continue
+        chunks.append(normalize_prose("".join(lines[cursor:start])))
+        chunks.append("".join(lines[start:end]))
+        cursor = end
+    chunks.append(normalize_prose("".join(lines[cursor:])))
+    return remove_duplicate_opening_title("".join(chunks).strip("\n"), title=title)
+
+
+def normalize_prose(text: str) -> str:
+    if not text:
+        return text
     lines = text.replace("\r\n", "\n").replace("\r", "\n").splitlines()
     normalized: list[str] = []
 
@@ -140,9 +184,9 @@ def normalize_markdown_structure(text: str, *, title: str) -> str:
         normalized.append(line)
 
     normalized = normalize_list_spacing(normalized)
-    text = "\n".join(normalized).strip()
+    text = "\n".join(normalized)
     text = normalize_chinese_quotes(text)
-    return remove_duplicate_opening_title(text, title=title)
+    return text + ("\n" if lines else "")
 
 
 def is_ordered_list_item(line: str) -> bool:
@@ -200,6 +244,8 @@ def remove_duplicate_opening_title(text: str, *, title: str) -> str:
     first_index = next((index for index, line in enumerate(lines) if line.strip()), None)
     if first_index is None:
         return text
+    if lines[first_index].startswith(("    ", "\t")):
+        return text
 
     first = lines[first_index].strip().lstrip("#").strip()
     normalized_title = title
@@ -214,11 +260,8 @@ def remove_duplicate_opening_title(text: str, *, title: str) -> str:
 
 
 def yaml_scalar(value: str) -> str:
-    if value == "":
-        return ""
-    if any(ch in value for ch in [":", "#", "[", "]", "{", "}", ",", "\"", "'"]):
-        return '"' + value.replace('"', '\\"') + '"'
-    return value
+    # JSON strings are valid YAML scalars, including backslashes and reserved words.
+    return json.dumps(value, ensure_ascii=False)
 
 
 def find_material_template(vault: Path, material_type: str) -> Path:
@@ -264,20 +307,35 @@ def render_template_frontmatter(
         "project": project,
         "created": created,
     }
+    body_lines = lines[start + 1 : end]
+    body = "\n".join(body_lines) + "\n"
+    root = yaml.compose(body)
+    if not isinstance(root, yaml.MappingNode):
+        raise ValueError("Material template frontmatter must be a YAML mapping")
     rendered: list[str] = []
     seen: set[str] = set()
-    key_pattern = re.compile(r"^([A-Za-z0-9_-]+):(.*)$")
-    for line in lines[start + 1 : end]:
-        match = key_pattern.match(line)
-        if not match:
-            rendered.append(line)
+    cursor = 0
+    for key_node, value_node in root.value:
+        key = key_node.value
+        if key not in values:
             continue
-        key = match.group(1)
-        if key in values:
-            rendered.append(f"{key}: {yaml_scalar(values[key])}".rstrip())
-            seen.add(key)
+        if key in seen:
+            raise ValueError(f"duplicate Material template field: {key}")
+        seen.add(key)
+        if not isinstance(value_node, (yaml.ScalarNode, yaml.SequenceNode)):
+            raise ValueError(f"unsupported template type for {key}: expected scalar or list")
+        first_line = key_node.start_mark.line
+        last_line = value_node.end_mark.line + (1 if value_node.end_mark.column else 0)
+        last_line = max(first_line + 1, last_line)
+        rendered.extend(body_lines[cursor:first_line])
+        value = values[key]
+        if isinstance(value_node, yaml.SequenceNode):
+            encoded = json.dumps([value] if value else [], ensure_ascii=False)
         else:
-            rendered.append(line)
+            encoded = yaml_scalar(value)
+        rendered.append(f"{key}: {encoded}")
+        cursor = last_line
+    rendered.extend(body_lines[cursor:])
 
     for key in ("type", "material_type", "status", "project", "created"):
         if key not in seen:
@@ -338,7 +396,12 @@ def write_material(
     if output_path.exists() and not force:
         raise FileExistsError(f"Material note already exists; use --force only after confirming overwrite: {output_path}")
 
+    frontmatter = render_template_frontmatter(
+        template_text, material_type=material_type, status=status, project=project, created=created,
+    )
     extracted_text, media_files = extract_docx(docx_path)
+    if not extracted_text.strip():
+        raise ValueError("DOCX extraction produced no body; refusing to create an empty Material note")
     body = normalize_markdown_structure(extracted_text, title=title)
     daily_path: Path | None = None
     daily_backlink = f"[[{output_path.stem}]]"
@@ -354,11 +417,17 @@ def write_material(
         daily_text = daily_path.read_text(encoding="utf-8")
 
     media_destinations: list[tuple[Path, bytes]] = []
+    note_key = hashlib.sha256(output_path.name.encode("utf-8")).hexdigest()[:16]
     for relative, content in media_files:
-        destination = output_path.parent / "images" / relative
-        if destination.exists() and not force:
+        media_name = f"{hashlib.sha256(content).hexdigest()[:16]}-{relative.name}"
+        media_target = Path("images") / note_key / media_name
+        destination = output_path.parent / media_target
+        require_within(destination, output_path.parent / "images", label="Extracted media")
+        old_target = (Path("images") / relative).as_posix()
+        body = body.replace(old_target, quote(media_target.as_posix(), safe="/"))
+        if destination.exists() and destination.read_bytes() != content:
             raise FileExistsError(
-                f"extracted media already exists; use --force only after confirming overwrite: {destination}"
+                f"extracted media path contains different content; refusing to overwrite: {destination}"
             )
         media_destinations.append((destination, content))
 
@@ -374,19 +443,13 @@ def write_material(
             )
         if attachment_path.resolve() != docx_path.resolve():
             shutil.copy2(docx_path, attachment_path)
-        attachment_line = f"\n## 来源文件\n\n- [[attachments/{attachment_path.name}]]\n\n"
+        attachment_line = f"\n## 来源文件\n\n- [[03 Material/attachments/{attachment_path.name}]]\n\n"
 
-    text = render_template_frontmatter(
-        template_text,
-        material_type=material_type,
-        status=status,
-        project=project,
-        created=created,
-    )
+    text = frontmatter
     text += f"# {title}\n"
     text += attachment_line
     if body:
-        text += "\n" + body.strip() + "\n"
+        text += "\n" + body.strip("\n") + "\n"
     for destination, content in media_destinations:
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(content)

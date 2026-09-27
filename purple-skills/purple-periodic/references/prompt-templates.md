@@ -98,6 +98,8 @@
 
 ```text
 请按以下规则整理今天的 daily note：
+- 先核对目标 log 中的同日期和来源条目，避免重复归档
+- 先写目标并读回验证内容和回链，再把 daily 对应条目收拢为短摘要和目标回链；失败时保留原文，重试不重复追加
 - 只有在已存在对应 project 和 project log 时，才把 `今日项目推进` 中的 bullets 移到对应的 project log
 - 把 `[Research]` 的 idea bullets 移到 `log Research idea`
 - 把 `[Skill]` 的 idea bullets 移到 `log Skill idea`

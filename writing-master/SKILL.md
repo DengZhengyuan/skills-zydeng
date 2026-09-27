@@ -1,6 +1,6 @@
 ---
 name: writing-master
-description: Academic English writing skill for fluidized beds, multiphase flow, particle technology, CFD, DEM, CFD-DEM, and related simulation research. Use for Chinese-to-English translation, English polishing, mixed-language rewriting, logic restructuring, and restrained completion of papers, proposals, cover letters, rebuttals, abstracts, captions, and LaTeX manuscripts. Preserve scientific meaning, citations, formulas, commands, labels, and terminology while using the user's two master-style exemplars as the highest-priority style standard.
+description: Translate, polish or restructure academic English for fluidization, multiphase flow, CFD-DEM and simulation research, including manuscripts and reviewer replies. Preserve scientific meaning, terminology and LaTeX while following the user's two authoritative style exemplars.
 ---
 
 # Writing Master
@@ -89,6 +89,8 @@ The two highest-priority and co-equal style references are:
 - `references/style-samples.md`
 - `references/style-samples-simulation.md`
 
+Read their usage guidance, then locate passages relevant to the current topic. Use `style-samples.md` for disciplinary framing and explanatory prose; search `style-samples-simulation.md` for the relevant modeling or simulation topic and read the surrounding paragraphs. Both remain co-equal standards; a short edit does not require reading the entire long sample. Never transfer sample facts into the user's draft.
+
 Learn from it at multiple levels:
 - wording
 - sentence rhythm
@@ -153,9 +155,10 @@ By default:
 - restructure when needed to achieve natural English academic logic
 - avoid unnecessary expansion
 - follow the authoritative exemplars and reference materials
-- return only the final polished English text
+- for pasted text, return only the final polished English text
+- for an explicit file-editing request, edit the requested source and briefly report the changed file, validation performed and any unresolved scientific ambiguity
 
-Add explanations, alternatives, or change logs only when the user explicitly asks for them.
+For pasted-text tasks, add explanations, alternatives or change logs only when requested. Keep any necessary scientific clarification brief.
 
 ## Optional output modes
 

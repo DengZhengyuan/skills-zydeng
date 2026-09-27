@@ -11,8 +11,9 @@ from urllib.parse import unquote
 
 try:
     import yaml
+    from markdown_it import MarkdownIt
 except ImportError as exc:
-    raise SystemExit("PyYAML is required. Run this script with the aiday environment or install PyYAML.") from exc
+    raise SystemExit("PyYAML and markdown-it-py are required; use an environment with both packages installed.") from exc
 
 
 READING_STATES = {"未读", "在读", "已读"}
@@ -92,11 +93,36 @@ SCHEMAS: dict[str, dict[str, set[str]]] = {
 }
 FORBIDDEN_FRONTMATTER_LINK_FIELDS = {"source_note", "source_pdf", "source_docx"}
 INTERMEDIATE_PATTERN = re.compile(
-    r"(?:^|[_-])(middle|model|layout|span)(?:[_-]|\.|$)|(?:middle|model)_?list\.json$",
+    r"(?:^|[_-])(?:middle|model|content)(?:[_-]?list)?\.json$"
+    r"|(?:^|[_-])(?:layout|span)\.pdf$",
     re.IGNORECASE,
 )
-IMAGE_PATTERN = re.compile(r"!\[[^\]]*\]\((images/[^)\s]+)(?:\s+[^)]*)?\)")
 WIKILINK_PATTERN = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]")
+
+
+def image_targets(text: str) -> list[str]:
+    """Parse Markdown image destinations, including spaces, titles and references."""
+    targets: list[str] = []
+
+    def visit(tokens: list) -> None:
+        for token in tokens:
+            if token.type == "image":
+                target = unquote(token.attrGet("src") or "")
+                if target.startswith("images/"):
+                    targets.append(target)
+            if token.children:
+                visit(token.children)
+
+    visit(MarkdownIt("commonmark").parse(text))
+    return targets
+
+
+def is_mineru_intermediate(path: Path, source_dir: Path) -> bool:
+    # The formal source prefix identifies the user's original, even if its title
+    # contains words such as "model" or ends in "_layout".
+    if path.parent == source_dir and path.name.startswith(("PDF - ", "DOCX - ", "MD - ", "RC - ", "chap.")):
+        return False
+    return bool(INTERMEDIATE_PATTERN.search(path.name))
 
 
 @dataclass
@@ -219,13 +245,14 @@ def validate(source_dir: Path) -> Report:
     markdown_files = [*main_files, *chapter_files]
     for path in markdown_files:
         text = path.read_text(encoding="utf-8")
-        for target in IMAGE_PATTERN.findall(text):
-            image_path = source_dir / unquote(target)
-            if not image_path.exists():
+        for target in image_targets(text):
+            image_path = source_dir / target
+            if not image_path.is_file():
                 report.errors.append(f"missing image referenced by {path.name}: {target}")
 
     intermediate_files = [
-        path.name for path in source_dir.rglob("*") if path.is_file() and INTERMEDIATE_PATTERN.search(path.name)
+        path.relative_to(source_dir).as_posix()
+        for path in source_dir.rglob("*") if path.is_file() and is_mineru_intermediate(path, source_dir)
     ]
     if intermediate_files:
         report.errors.append(f"MinerU intermediate files found: {', '.join(sorted(intermediate_files))}")

@@ -48,7 +48,7 @@ Vault 支撑层：
 - 必要的 Dataview 索引页面
 - `98 Logs/Import.md` 中的简短导入记录
 
-不要导入 MinerU JSON、middle/model/layout/span PDF 或其他中间产物。
+不要导入 MinerU 的 `*_middle.json`、`*_model.json`、`*_content_list.json`、`*_layout.pdf`、`*_span.pdf` 等中间产物。根据文件来源、后缀和完整命名判断；标题中含 `model`、`layout` 等词的正式 source 不是中间文件。
 
 ## PDF 与 source
 
@@ -90,7 +90,7 @@ Paper 轻量体检至少检查：
 
 文件、图片和 PDF 验证完成后，进入 `$lib-rc` 工作流：
 
-1. 读取 `../lib-rc/references/rc-contract.md`。
+1. 读取 sibling skill 的 [RC contract](../../lib-rc/references/rc-contract.md)。
 2. 生成或更新同文件夹 RC。
 3. 让 Dataview 从 RC 动态生成 Topics、Labels、Projects、Reading Status 和 Doc Types。
 4. 不手写 RC 列表，不直接索引正文 MD。
@@ -121,4 +121,4 @@ Paper 轻量体检至少检查：
 - RC 可由 `02 Index/Doc Types/Reference Cards.md` 查询。
 - `98 Logs/Import.md` 已追加简短记录。
 
-优先运行 `scripts/validate_entry.py` 做只读结构检查，再进行人工抽查。
+从 `lib-import/` skill 目录运行 `python scripts/validate_entry.py --source-dir "/path/to/source-folder"` 做只读结构检查，再进行人工抽查。解释器需要 `PyYAML` 和 `markdown-it-py`；脚本通过不代表公式语义或 Dataview 实际渲染已经验证。

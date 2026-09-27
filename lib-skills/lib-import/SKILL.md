@@ -1,6 +1,6 @@
 ---
 name: lib-import
-description: 中文 LibVault 文献入库 skill。用于把 PDF、MinerU 输出、论文、thesis、manual、book、proposal 和 other 资料整理进当前可访问的 LibVault；负责类型判断、MinerU 接入、source 目录、章节拆分、正文与公式轻量体检、图片、PDF 回链、Import log 和 Dataview 索引接入，并调用 lib-rc 生成或更新 RC metadata 主表。
+description: 将 PDF、MinerU 输出或已有 Markdown 规范入库 LibVault，整理 source、正文、图片、章节、日志和索引，并调用 lib-rc 维护 Reference Card。适用于文献和正式资料入库，不负责正文翻译。
 ---
 
 # lib-import
@@ -105,13 +105,17 @@ Project/use-case 写入 `index`；paper/thesis 的 source 属性写入 `labels`�
 
 ## 确定性验证
 
-优先运行：
+脚本需要 Python、`PyYAML` 和 `markdown-it-py`。先检查当前任务中可用的解释器及依赖；缺包时使用任务环境安装。不要把旧环境名称当成必须存在的依赖。
+
+从本 skill 目录运行，或使用解析后的脚本绝对路径：
 
 ```bash
 python scripts/validate_entry.py --source-dir "/path/to/source-folder"
 ```
 
-该脚本只读检查结构，不自动修复或写入 vault。脚本通过后仍需抽查正文、公式和 metadata 语义。
+该脚本只读检查结构，不自动修复或写入 vault。它按 Markdown 解析图片链接，识别带空格、编码及引用式链接的图片；仅识别明确的 MinerU 中间文件命名，正常 source 标题中的 `model` 等词不构成错误。脚本通过后仍需抽查正文、公式和 metadata 语义。
+
+修改脚本后运行 `python -m unittest discover -s tests -v`，验证正常 source、中间文件、图片链接及只读性；测试只使用临时目录。
 
 ## 完成检查
 
