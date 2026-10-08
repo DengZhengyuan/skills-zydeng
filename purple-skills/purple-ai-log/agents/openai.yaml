@@ -1,0 +1,6 @@
+interface:
+  display_name: "Purple AI 工作记录"
+  short_description: "为本机 Codex 与 Work 自动留痕，提供速览、详细上下文与可续跑的历史补录"
+  default_prompt: "使用 $purple-ai-log 记录当前工作的实质进展；仅当我明确要求时补录历史。"
+policy:
+  allow_implicit_invocation: true
