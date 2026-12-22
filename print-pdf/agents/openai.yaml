@@ -1,0 +1,4 @@
+interface:
+  display_name: "通用打印 PDF"
+  short_description: "将 Markdown、TXT 或粘贴文字完整排版为方正新书宋 A4 阅读 PDF，支持来源表和合订"
+  default_prompt: "使用 $print-pdf 将指定文字资料制作成可直接打印的 PDF，并完成内容核对和逐页检查。"

@@ -1,0 +1,518 @@
+{
+  "quota": {
+    "A": 4,
+    "B": 2,
+    "C": 3,
+    "D": 1
+  },
+  "fresh_target": {
+    "A": 1,
+    "B": 1,
+    "C": 2
+  },
+  "focus": "压降稳定时，粗细颗粒沿床高是否混合均匀？优先分层取样、局部浓度与图像的交叉验证。",
+  "remarks": [],
+  "authors": [
+    {
+      "code": "P01",
+      "name": "J. Ruud van Ommen",
+      "label": "J. Ruud van Ommen",
+      "track": "已指定",
+      "themes": "A4.3, B6.9",
+      "clue": "Andrea Fabre",
+      "example": "10.1016/j.powtec.2017.02.056",
+      "institution": "Delft University of Technology",
+      "source": "https://openalex.org/W2592994381",
+      "question": "如何从团聚体尺寸分布确定流化模型中的代表粒径？",
+      "keywords": "nanopowder, agglomerate size distribution, fluidization",
+      "subject": "团聚体尺寸分布",
+      "citation": "Powder Technology · 2017"
+    },
+    {
+      "code": "P02",
+      "name": "Daoyin Liu",
+      "label": "刘道银 · Daoyin Liu",
+      "track": "已指定",
+      "themes": "B5.3, B6.9",
+      "clue": "J. Ruud van Ommen",
+      "example": "10.1002/aic.15219",
+      "institution": "东南大学、Delft University of Technology",
+      "source": "https://openalex.org/W2305292292",
+      "question": "如何把简单团聚体当作离散单元，检验接触与曳力模型？",
+      "keywords": "adhesive CFD-DEM, simple agglomerates, plastic adhesion",
+      "subject": "团聚体的等效建模",
+      "citation": "AIChE Journal · 2016"
+    },
+    {
+      "code": "P03",
+      "name": "Stefan Luding",
+      "label": "Stefan Luding",
+      "track": "已指定",
+      "themes": "B5.3, B5.7",
+      "clue": "S. Luding，单著",
+      "example": "10.1007/s10035-008-0099-x",
+      "institution": "University of Twente、Delft University of Technology",
+      "source": "https://openalex.org/W2064840361",
+      "question": "黏附、塑性和滚动摩擦怎样共同影响粉体的宏观强度？",
+      "keywords": "cohesive powder, contact models, rolling resistance",
+      "subject": "黏性粉体抗拉接触模型",
+      "citation": "Granular Matter · 2008"
+    },
+    {
+      "code": "P04",
+      "name": "Wei Ge",
+      "label": "葛蔚 · Wei Ge",
+      "track": "已指定",
+      "themes": "B6.1",
+      "clue": "Yanhao Ye / Ji Xu",
+      "example": "10.1016/j.partic.2023.06.005",
+      "institution": "中国科学院过程工程研究所、中国科学院大学、中国科学院绿色过程制造创新研究院",
+      "source": "https://openalex.org/W4381487220",
+      "question": "怎样从真实颗粒群碰撞的统计量确定虚拟颗粒参数？",
+      "keywords": "soft-shell model, coarse-grained particle, collision statistics",
+      "subject": "粗粒化颗粒软壳模型",
+      "citation": "Particuology · 2024"
+    },
+    {
+      "code": "P05",
+      "name": "Jesse Zhu",
+      "label": "祝京旭 · Jesse Zhu",
+      "track": "候选",
+      "themes": "A4.5, A6.6",
+      "clue": "Yandaizi Zhou",
+      "example": "10.1016/j.ces.2019.06.056",
+      "institution": "University of Western Ontario",
+      "source": "https://openalex.org/W2954215407",
+      "question": "纳米调制怎样同时改变细粉的流动性和流化质量？",
+      "keywords": "Group C+, nano-modulation, cohesive powders",
+      "subject": "C+ 颗粒的流动与流化",
+      "citation": "Chemical Engineering Science · 2019"
+    },
+    {
+      "code": "P06",
+      "name": "Qingshan Zhu",
+      "label": "朱庆山 · Qingshan Zhu",
+      "track": "候选",
+      "themes": "A5.1, A5.4, C5.4",
+      "clue": "Xue Xue / Hongzhong Li",
+      "example": "10.1016/j.ces.2023.118500",
+      "institution": "中国科学院过程工程研究所、中国科学院大学",
+      "source": "https://openalex.org/W4317569119",
+      "question": "反应前细粉如何黏在载体上，反应进行时又怎样脱附？",
+      "keywords": "microsphere-assisted, ultrafine powder, adhesion, detachment",
+      "subject": "微球辅助超细 CuO 还原",
+      "citation": "Chemical Engineering Science · 2023"
+    },
+    {
+      "code": "P07",
+      "name": "Mohammad Asif",
+      "label": "Mohammad Asif",
+      "track": "候选",
+      "themes": "A5.2, A5.3, A7.4",
+      "clue": "Syed Sadiq Ali",
+      "example": "10.3390/nano15110822",
+      "institution": "King Saud University",
+      "source": "https://openalex.org/W4410893806",
+      "question": "混入 A 或 B 类颗粒后，床层不同高度的流化质量如何变化？",
+      "keywords": "nanosilica, premixing, Geldart B, local pressure drop",
+      "subject": "分区考察混合助流",
+      "citation": "Nanomaterials · 2025"
+    },
+    {
+      "code": "P08",
+      "name": "Rajesh N. Dave",
+      "label": "Rajesh N. Dave",
+      "track": "候选",
+      "themes": "A4.5, A6.1, B5.4",
+      "clue": "Jun Yang / Robert Pfeffer",
+      "example": "10.1016/j.powtec.2005.04.032",
+      "institution": "New Jersey Institute of Technology",
+      "source": "https://openalex.org/W2131297821",
+      "question": "干法包覆时，纳米客体颗粒覆盖程度怎样影响细粉流动性？",
+      "keywords": "dry particle coating, flowability, surface coverage, cohesive powder",
+      "subject": "干法包覆改善流动性",
+      "citation": "Powder Technology · 2005"
+    },
+    {
+      "code": "P09",
+      "name": "Sankaran Sundaresan",
+      "label": "Sankaran Sundaresan",
+      "track": "候选",
+      "themes": "B3.5, B3.6",
+      "clue": "William Holloway",
+      "example": "10.1016/j.ces.2012.07.019",
+      "institution": "Princeton University",
+      "source": "https://openalex.org/W2114099326",
+      "question": "怎样将反应物空间偏析和颗粒团簇的影响写进反应速率闭合？",
+      "keywords": "filtered reaction rate, reacting gas-particle flows, cluster-scale effectiveness factor",
+      "subject": "气固反应速率的滤波闭合",
+      "citation": "Chemical Engineering Science · 2012"
+    },
+    {
+      "code": "P10",
+      "name": "Brigitte Caussat",
+      "label": "Brigitte Caussat",
+      "track": "候选",
+      "themes": "C3.1, C3.4, C5.1",
+      "clue": "S. Kouadri-Mostefa",
+      "example": "10.1016/S0032-5910(01)00351-5",
+      "institution": "Laboratoire de Génie Chimique（ENSIGC/INPT、CNRS）",
+      "source": "https://openalex.org/W1984825564",
+      "question": "硅在微孔粉体内部和外表面如何分布？哪些流化床条件影响沉积？",
+      "keywords": "microporous powders, silicon CVD, fluidized bed, silane",
+      "subject": "流化床微孔粉体沉硅",
+      "citation": "Powder Technology · 2001"
+    },
+    {
+      "code": "P11",
+      "name": "Wen-De Xiao",
+      "label": "肖文德 · Wen-De Xiao",
+      "track": "候选",
+      "themes": "C2.3, C5.1, C5.3",
+      "clue": "Si-Si Liu",
+      "example": "10.1016/j.ces.2015.01.026",
+      "institution": "上海交通大学",
+      "source": "https://openalex.org/W2059507322",
+      "question": "硅烷热解机理的选择如何影响颗粒生长与气相细粉捕集预测？",
+      "keywords": "silane pyrolysis, silicon deposition, CFD-PBM, particle growth",
+      "subject": "硅烷热解与颗粒生长",
+      "citation": "Chemical Engineering Science · 2015"
+    },
+    {
+      "code": "P12",
+      "name": "Guoqiang Huang",
+      "label": "Guoqiang Huang",
+      "track": "候选",
+      "themes": "C2.2, C3.3, C4.2",
+      "clue": "Xuebin Zhang / Qi Wan",
+      "example": "10.1016/j.cej.2026.176229",
+      "institution": "天津大学、Zhejiang Institute of Tianjin University",
+      "source": "https://openalex.org/W7154466048",
+      "question": "能否通过沉积动力学调控，把非晶硅更多地限制在微孔内部？",
+      "keywords": "kinetics-programmed CVD, microporous carbon, confined silicon",
+      "subject": "微孔限域沉积非晶硅",
+      "citation": "Chemical Engineering Journal · 2026"
+    },
+    {
+      "code": "P13",
+      "name": "Fangyuan Su",
+      "label": "苏方远 · Fangyuan Su",
+      "track": "候选",
+      "themes": "C1.3, C4.2, C6.3",
+      "clue": "Fei Yang / Zonglin Yi",
+      "example": "10.1016/S1872-5805(26)61102-X",
+      "institution": "中国科学院山西煤炭化学研究所",
+      "source": "https://openalex.org/W7208769150",
+      "question": "哪些多孔碳基体特征能减少颗粒外表面沉硅？怎样证明？",
+      "keywords": "porous carbon matrix, surface silicon, silicon deposition",
+      "subject": "抑制外表面沉硅",
+      "citation": "New Carbon Materials · 2026"
+    },
+    {
+      "code": "P14",
+      "name": "Quan-Hong Yang",
+      "label": "杨全红 · Quan-Hong Yang",
+      "track": "候选",
+      "themes": "C4.4, C6.2",
+      "clue": "Shichao Wu / Junwei Han",
+      "example": "10.1038/s41467-025-60191-9",
+      "institution": "天津大学、天津大学与新加坡国立大学联合学院、Haihe Laboratory of Sustainable Chemical Transformations",
+      "source": "https://openalex.org/W4410718067",
+      "question": "包碳后孔口的筛分作用怎样识别？如何与孔容填充区分？",
+      "keywords": "sieving pore, silicon negative electrode, pore entrance",
+      "subject": "硅碳负极的筛分孔设计",
+      "citation": "Nature Communications · 2025"
+    },
+    {
+      "code": "P15",
+      "name": "Yandaizi Zhou",
+      "label": "Yandaizi Zhou",
+      "track": "观察",
+      "themes": "A4.5, A3.2",
+      "clue": "Jesse Zhu",
+      "example": "10.1002/aic.16870",
+      "institution": "University of Western Ontario",
+      "source": "https://openalex.org/W2990094240",
+      "question": "纳米调制改善流化后，是否也能提高气固接触与反应效率？",
+      "keywords": "Group C+, nano-modulation, reactor efficiency",
+      "subject": "纳米调制与反应器效率",
+      "citation": "AIChE Journal · 2020"
+    },
+    {
+      "code": "P16",
+      "name": "Kimiaki Washino",
+      "label": "Kimiaki Washino",
+      "track": "观察",
+      "themes": "B6.1, B6.9",
+      "clue": "Dorian Faroux / Ei L. Chan",
+      "example": "10.1016/j.apt.2025.104916",
+      "institution": "The University of Osaka、DENSE Ltd.",
+      "source": "https://openalex.org/W4410289753",
+      "question": "黏性粉体粗粒化后能否同时复现团簇和松装密度？只看可迁移的等效方法。",
+      "keywords": "cohesive powders, loose packing, coarse grained DEM, clusters",
+      "subject": "粗粒化后的松装行为",
+      "citation": "Advanced Powder Technology · 2025"
+    },
+    {
+      "code": "P17",
+      "name": "Alberto Di Renzo",
+      "label": "Alberto Di Renzo",
+      "track": "观察",
+      "themes": "B6.1, B6.10",
+      "clue": "Erasmo S. Napolitano",
+      "example": "10.3390/pr9020279",
+      "institution": "University of Calabria",
+      "source": "https://openalex.org/W3128466958",
+      "question": "不同方法怎样定义代表颗粒及适用范围？仅补查大倍率等效依据。",
+      "keywords": "coarse-grain DEM, fluidized bed, scaling, similarity",
+      "subject": "流化床粗粒化方法综述",
+      "citation": "Processes · 2021"
+    },
+    {
+      "code": "P18",
+      "name": "Thomas Lichtenegger",
+      "label": "Thomas Lichtenegger",
+      "track": "观察",
+      "themes": "B7.3, B7.4",
+      "clue": "T. Kronlachner / S. Pirker",
+      "example": "10.1016/j.powtec.2023.118411",
+      "institution": "Johannes Kepler University Linz",
+      "source": "https://openalex.org/W4323926131",
+      "question": "转鼓块体运动能否区分多组黏附和摩擦参数？只看反演和独立验证。",
+      "keywords": "block movement, DEM calibration, rotating drum, cohesive powders",
+      "subject": "转鼓块体运动反演",
+      "citation": "Powder Technology · 2023"
+    },
+    {
+      "code": "P19",
+      "name": "Nobuyoshi Nakagawa",
+      "label": "Nobuyoshi Nakagawa",
+      "track": "仅回溯",
+      "themes": "A5.2, A5.3",
+      "clue": "Kunio Kato / Ryo Suzuki",
+      "example": "10.1252/jcej.35.595",
+      "institution": "Gunma University",
+      "source": "https://openalex.org/W2004103933",
+      "question": "细粉比例怎样改变双组分起始流化与分层？注意原研究的细粉比例范围。",
+      "keywords": "binary particle mixtures, adhesive fine powder, minimum fluidization velocity",
+      "subject": "黏性细粉混合床起流",
+      "citation": "J. Chem. Eng. Japan · 2002"
+    },
+    {
+      "code": "P20",
+      "name": "José Manuel Valverde",
+      "label": "José Manuel Valverde",
+      "track": "仅回溯",
+      "themes": "A4.1, A4.3",
+      "clue": "Antonio Castellanos",
+      "example": "10.1103/PhysRevE.75.031306",
+      "institution": "Universidad de Sevilla",
+      "source": "https://openalex.org/W2056444654",
+      "question": "黏性颗粒出现不同流化形态时，哪些物理量可以区分流型？",
+      "keywords": "cohesive granular materials, fluidization regimes, agglomerates",
+      "subject": "黏性颗粒流化形态",
+      "citation": "Physical Review E · 2007"
+    }
+  ],
+  "journals": {
+    "J01": "Powder Technology",
+    "J02": "Chemical Engineering Science",
+    "J03": "AIChE Journal",
+    "J04": "Chemical Engineering Journal",
+    "J05": "Particuology",
+    "J06": "Industrial & Engineering Chemistry Research",
+    "J07": "Advanced Powder Technology",
+    "J08": "Carbon",
+    "J09": "Granular Matter",
+    "J10": "KONA Powder and Particle Journal",
+    "J11": "Journal of Aerosol Science",
+    "J12": "Aerosol Science and Technology",
+    "J13": "EPJ Web of Conferences",
+    "J14": "International Journal of Multiphase Flow",
+    "J15": "Physics of Fluids",
+    "J16": "Journal of Fluid Mechanics",
+    "J17": "Physical Review Fluids",
+    "J18": "Physical Review E",
+    "J19": "Journal of Computational Physics",
+    "J20": "Computers & Chemical Engineering",
+    "J21": "Chemical Engineering Research and Design",
+    "J22": "Chemical Engineering and Processing - Process Intensification",
+    "J23": "The Canadian Journal of Chemical Engineering",
+    "J24": "Chinese Journal of Chemical Engineering",
+    "J25": "Reaction Chemistry & Engineering",
+    "J26": "International Journal of Heat and Mass Transfer",
+    "J27": "Fuel",
+    "J28": "Energy & Fuels",
+    "J29": "Microporous and Mesoporous Materials",
+    "J30": "New Carbon Materials",
+    "J31": "Journal of Materials Chemistry A",
+    "J32": "ACS Applied Materials & Interfaces",
+    "J33": "Applied Surface Science",
+    "J34": "Surface and Coatings Technology",
+    "J35": "Thin Solid Films",
+    "J36": "Journal of Crystal Growth",
+    "J37": "Advanced Materials Interfaces",
+    "J38": "Langmuir",
+    "J39": "Energy Storage Materials",
+    "J40": "Advanced Energy Materials",
+    "J41": "Journal of Power Sources",
+    "J42": "Journal of Energy Chemistry",
+    "J43": "Nano Energy",
+    "J44": "ACS Energy Letters",
+    "J45": "Energy & Environmental Science",
+    "J46": "Batteries & Supercaps"
+  },
+  "omit_doi": [
+    "10.34133/energymatadv.0111"
+  ],
+  "own_check": [
+    "Zhengyuan Deng",
+    "Deng Zhengyuan"
+  ],
+  "searches": [
+    [
+      "A5.1",
+      "new",
+      "fluidization cohesive powders assisted gas solid mixing"
+    ],
+    [
+      "A5.3",
+      "back",
+      "binary fluidized bed fine coarse particles segregation axial concentration"
+    ],
+    [
+      "A5.5",
+      "back",
+      "powder particle fluidized bed mixing elutriation fine particles"
+    ],
+    [
+      "A7.4",
+      "back",
+      "fluidization cohesive powders local pressure drop imaging"
+    ],
+    [
+      "B5",
+      "new",
+      "cohesive particle fluidization CFD DEM adhesion model"
+    ],
+    [
+      "B6.9",
+      "back",
+      "coarse grained DEM cohesive granular particles agglomerate"
+    ],
+    [
+      "C3.1",
+      "new",
+      "silane deposition porous carbon silicon carbon anode"
+    ],
+    [
+      "C4.2",
+      "new",
+      "microporous carbon silicon anode chemical vapor deposition pore structure"
+    ],
+    [
+      "C3.2",
+      "back",
+      "silane deposition chemical vapor infiltration porous carbon diffusion"
+    ],
+    [
+      "D",
+      "any",
+      "particle mixing index image segregation validation"
+    ]
+  ],
+  "author_searches": [
+    [
+      "B",
+      "any",
+      "nanoparticle agglomerate fluidization",
+      "P01"
+    ],
+    [
+      "B",
+      "any",
+      "adhesive particles fluidization",
+      "P02"
+    ],
+    [
+      "B",
+      "any",
+      "cohesive contact model discrete element",
+      "P03"
+    ],
+    [
+      "B",
+      "any",
+      "coarse grained particle simulation",
+      "P04"
+    ]
+  ],
+  "journal_groups": {
+    "粉体、颗粒与气溶胶": [
+      "J01",
+      "J05",
+      "J07",
+      "J09",
+      "J10",
+      "J11",
+      "J12"
+    ],
+    "化学工程、反应与传递": [
+      "J02",
+      "J03",
+      "J04",
+      "J06",
+      "J21",
+      "J22",
+      "J23",
+      "J24",
+      "J25",
+      "J26"
+    ],
+    "多相流、物理与数值模拟": [
+      "J14",
+      "J15",
+      "J16",
+      "J17",
+      "J18",
+      "J19",
+      "J20"
+    ],
+    "碳材料与多孔材料": [
+      "J08",
+      "J29",
+      "J30"
+    ],
+    "材料、表面与薄膜沉积": [
+      "J31",
+      "J32",
+      "J33",
+      "J34",
+      "J35",
+      "J36",
+      "J37",
+      "J38"
+    ],
+    "储能、电池与能源化学": [
+      "J39",
+      "J40",
+      "J41",
+      "J42",
+      "J43",
+      "J44",
+      "J45",
+      "J46"
+    ],
+    "燃料与气化": [
+      "J27",
+      "J28"
+    ],
+    "会议论文集": [
+      "J13"
+    ]
+  },
+  "journal_levels": {
+    "J27": "低频",
+    "J28": "低频"
+  }
+}

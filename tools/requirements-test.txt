@@ -1,0 +1,3 @@
+-r ../lib-skills/lib-print/requirements-test.txt
+-r ../print-pdf/requirements.txt
+python-docx>=1

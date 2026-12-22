@@ -154,8 +154,8 @@ def find_log(root, registry, key, label):
 
 def validate(payload):
     s = payload.get('source', {})
-    if s.get('host_id', 'local') != 'local' or s.get('kind', 'codex') not in ('codex', 'work'):
-        raise ValueError('v1 only records locally executed Codex/Work')
+    if not isinstance(s, dict) or s.get('host_id') != 'local' or s.get('kind') not in ('codex', 'work'):
+        raise ValueError('Explicit source.host_id=local and source.kind=codex or work are required')
     for key in ('thread_id', 'turn_id', 'thread_title'):
         if not isinstance(s.get(key), str) or not s[key].strip():
             raise ValueError('source.' + key + ' is required')
@@ -165,9 +165,11 @@ def validate(payload):
     event_time = timestamp(payload.get('event_time'))
     if not isinstance(payload.get('overview'), str) or not payload['overview'].strip():
         raise ValueError('overview is required')
-    details = payload.get('details')
-    if not isinstance(details, list) or not details:
-        raise ValueError('details must contain source-grounded sections')
+    details = payload.get('details', [])
+    if not isinstance(details, list):
+        raise ValueError('details must be a list')
+    if 'event_title' in payload and (not isinstance(payload['event_title'], str) or not payload['event_title'].strip()):
+        raise ValueError('event_title must be a nonempty string')
     for d in details:
         if not isinstance(d, dict) or not all(isinstance(d.get(k), str) and d[k].strip() for k in ('heading', 'text')):
             raise ValueError('Each detail needs a nonempty heading and text')
@@ -175,6 +177,28 @@ def validate(payload):
     if '<!-- purple-ai-log:' in content or '<!-- /purple-ai-log:' in content:
         raise ValueError('Reserved record markers in content')
     return s, checkpoint, event_time
+
+
+def record_sources(text):
+    """Yield complete records and their preserved pre-merge identities."""
+    for match in START.finditer(text):
+        meta = json.loads(match.group(1))
+        closing = '<!-- /purple-ai-log: ' + meta['id'] + ' -->'
+        next_start = START.search(text, match.end())
+        boundary = next_start.start() if next_start else len(text)
+        if closing not in text[match.end():boundary]:
+            raise ValueError('Incomplete existing record; file preserved')
+        yield meta
+        for source in meta.get('source_events', []):
+            required = ('id', 'thread_id', 'turn_id', 'checkpoint', 'event_time', 'recorded_at')
+            if not isinstance(source, dict) or not all(source.get(k) for k in required):
+                raise ValueError('Invalid merged source identity')
+            if source['thread_id'] != meta['thread_id']:
+                raise ValueError('Merged records must belong to the same thread')
+            if timestamp(source['event_time']).date() != timestamp(meta['event_time']).date():
+                raise ValueError('Merged records must belong to the same local date')
+            if source['id'] != meta['id']:
+                yield source
 
 
 def append(root, payload):
@@ -191,11 +215,8 @@ def append(root, payload):
         existing_path = None
         for candidate in root.glob('*.md'):
             candidate_text = candidate.read_text()
-            for match in START.finditer(candidate_text):
-                meta = json.loads(match.group(1))
+            for meta in record_sources(candidate_text):
                 if meta.get('id') == entry_id:
-                    if '<!-- /purple-ai-log: ' + entry_id + ' -->' not in candidate_text[match.end():]:
-                        raise ValueError('Existing matching record is incomplete; cannot confirm success')
                     existing_path = candidate
                     break
             if existing_path:
@@ -233,18 +254,20 @@ def append(root, payload):
                 raise ValueError('Related project does not exist: ' + name)
         meta = {'id': entry_id, 'thread_id': source['thread_id'], 'turn_id': source['turn_id'],
                 'checkpoint': checkpoint, 'event_time': event_time.isoformat(), 'recorded_at': now()}
-        title = re.sub(r'[\r\n]', ' ', source['thread_title']).strip()
+        title = re.sub(r'[\r\n]', ' ', payload.get('event_title', source['thread_title'])).strip()
         url = source.get('thread_url') or 'codex://threads/' + source['thread_id']
         if not re.match(r'^(codex://threads/|https://chatgpt\.com/c/)', url) or re.search(r'[\r\n<>]', url):
             raise ValueError('Invalid source thread URL')
+        meta['thread_title'] = source['thread_title']
         block = '<!-- purple-ai-log: ' + json.dumps(meta, ensure_ascii=True) + ' -->\n'
         block += '## ' + event_time.strftime('%Y-%m-%d %H:%M:%S') + '｜' + title + '\n\n'
-        block += '来源：' + source.get('kind', 'codex').capitalize() + ' · 项目：' + label + ' · [原对话](<' + url + '>)\n\n'
-        block += '记录时间：' + meta['recorded_at'] + '（Asia/Shanghai）\n\n'
+        block += '来源：' + source['kind'].capitalize() + ' · 项目：' + label + ' · [原对话](<' + url + '>)\n\n'
         if related:
             block += '关联 Purple 项目：' + '、'.join('[[' + n + ']]' for n in related) + '\n\n'
-        block += '### 速览\n\n' + payload['overview'].strip() + '\n\n### 详细记录\n\n'
-        for d in payload['details']:
+        block += payload['overview'].strip() + '\n\n'
+        if payload.get('details'):
+            block += '### 补充记录\n\n'
+        for d in payload.get('details', []):
             heading = re.sub(r'[\r\n]', ' ', d['heading']).strip()
             block += '#### ' + heading + '\n\n' + d['text'].strip() + '\n\n'
         block += '<!-- /purple-ai-log: ' + entry_id + ' -->\n\n'

@@ -137,6 +137,86 @@ class ConversionTests(unittest.TestCase):
         output = self.export([note], template=exporter.DEFAULT_TEMPLATE)
         self.assertIn("验证章节", exporter.verify_docx(output, "Conversion check"))
 
+    def test_horizontal_rules_do_not_delete_first_section_or_rewrite_code(self):
+        note = self.root / "boundaries.md"
+        note.write_text(
+            "---\n\n# Results\n\n0.15 m/s\n\n---\n\n# End\n\n0.33 m/s\n\n"
+            "~~~txt\n[[x|y]]\n> beta\n~~~\n\n\x60[[code|alias]]\x60\n\n"
+            "[[real|display]]\n\n> [!tip]+ 提示\n> 内容\n\n![[plot.png]]\n"
+        )
+        for index, template in enumerate((None, exporter.DEFAULT_TEMPLATE)):
+            output = self.export([note], f"rules-{index}.docx", template=template)
+            plain = exporter.verify_docx(output, "Conversion check")
+            for expected in ("Results", "0.15 m/s", "0.33 m/s", "[[x|y]]", "> beta",
+                             "[[code|alias]]", "display", "提示", "[attachment: plot.png]"):
+                self.assertIn(expected, plain)
+            self.assertNotIn("[!tip]", plain)
+            self.assertNotIn("[[real", plain)
+
+    def test_mapping_metadata_only_and_scientific_heading(self):
+        body = "    literal\n\n# 气速 CO~2~ 与 $U_{mf}$\n\n正文 0.15 m/s\n"
+        text = "---\nproject: [[示例]]\nstatus: inbox\n---\n" + body
+        self.assertEqual(exporter.strip_frontmatter(text), body)
+        for prose in ("---\n\n正文\n\n---\n", "----\n\n正文\n---\n", "---\n\n# 标题\n\n---\n"):
+            self.assertEqual(exporter.strip_frontmatter(prose), prose)
+        note = self.root / "frontmatter.md"
+        note.write_text(text)
+        plain = exporter.verify_docx(self.export([note]), "Conversion check")
+        self.assertNotIn("inbox", plain)
+        self.assertIn("0.15 m/s", plain)
+        self.assertIn("literal", plain)
+
+    def test_readback_rejects_missing_headings_numbers_and_images(self):
+        note = self.root / "source.md"
+        note.write_text("# Pressure\n\n0.15 m/s and 0.15 m/s\n")
+        source = exporter.read_source_document(note)
+        output = self.export([note])
+        with self.assertRaisesRegex(RuntimeError, "headings"):
+            exporter.check_content(source, "0.15 m/s and 0.15 m/s", output)
+        with self.assertRaisesRegex(RuntimeError, "numeric"):
+            exporter.check_content(source, "Pressure\n0.15 m/s and 0.16 m/s", output)
+        image, _ = self.source("Image", (0, 0, 255))
+        with self.assertRaisesRegex(RuntimeError, "media"):
+            exporter.check_content(exporter.read_source_document(image), "Image", output)
+
+    def test_word_decimal_and_list_markers_are_distinct(self):
+        src = self.root / "decimal.docx"
+        document = docx.Document()
+        for line in ("0．15 m/s，0.15 m/s", "0.20 m/s", "2．低速", "3、正常示例"):
+            document.add_paragraph(line)
+        document.save(src)
+        text = self.import_note(src, "数值测试").read_text()
+        self.assertIn("0．15 m/s，0.15 m/s\n\n0.20 m/s", text)
+        self.assertIn("2. 低速\n3. 正常示例", text)
+
+    def test_title_removal_preserves_code_indentation_and_literal_quotes(self):
+        literal = '    \\"中文\\"\n    1、literal\n\n文本 \x60"不替换"\x60 与 "替换"'
+        normalized = importer.normalize_markdown_structure("# Demo\n\n" + literal, title="Demo")
+        self.assertEqual(normalized, literal.replace('"替换"', '“替换”'))
+
+    def test_separate_note_and_attachment_overwrite_permissions(self):
+        src = self.root / "same.docx"
+        def create(value):
+            doc = docx.Document()
+            doc.add_paragraph(value)
+            doc.save(src)
+        create("旧内容")
+        note = self.import_note(src, "Example", attach_original=True)
+        attachment = note.parent / "attachments" / src.name
+        before = (note.read_bytes(), attachment.read_bytes())
+        create("新内容")
+        for flags in (dict(force=True), dict(force_attachment=True)):
+            with self.assertRaises(FileExistsError):
+                self.import_note(src, "Example", attach_original=True, **flags)
+            self.assertEqual(before, (note.read_bytes(), attachment.read_bytes()))
+        self.import_note(src, "Example", force=True, attach_original=True, force_attachment=True)
+        self.assertIn("新内容", note.read_text())
+        self.assertEqual(attachment.read_bytes(), src.read_bytes())
+        # No extra approval is needed for reuse of an identical attachment.
+        self.import_note(src, "Example", force=True, attach_original=True)
+        with self.assertRaises(ValueError):
+            self.import_note(src, "Another", force_attachment=True)
+
     def test_frontmatter_replaces_complete_list_and_preserves_other_fields(self):
         template = "---\n# Keep this comment\nproject:\n  - OldProject\n  - Other\nstatus: old\ntags:\n  - keep\nextra: |\n  untouched\n---\n"
         result = importer.render_template_frontmatter(

@@ -1,178 +1,36 @@
 ---
 name: writing-master
-description: Translate, polish or restructure academic English for fluidization, multiphase flow, CFD-DEM and simulation research, including manuscripts and reviewer replies. Preserve scientific meaning, terminology and LaTeX while following the user's two authoritative style exemplars.
+description: Translate, polish or restructure academic English for fluidization, multiphase flow, particle technology and CFD-DEM research. Use for manuscripts, proposals, reviewer replies, captions and submission materials, including mixed Chinese-English drafts. Preserve scientific meaning, project terminology and LaTeX.
 ---
 
 # Writing Master
 
-This skill is dedicated to academic English writing in fluidized beds, multiphase flow, particle technology, and simulation-related research.
+## Scope and output
 
-Its primary functions include:
-- Chinese-to-English translation
-- English polishing
-- rewriting mixed Chinese-English drafts
-- restructuring weak or fragmented drafts
-- lightly completing incomplete technical notes when needed for coherence
+Identify the requested passage, genre and degree of revision. Proceed directly when the request is clear. For Chinese reading translations of materials in LibVault, use `$lib-translate`.
 
-## Core objective
+- For pasted text, return just the polished English by default. Provide aligned bilingual text, a term check, alternative phrasings or revision notes when requested.
+- For an explicit file edit, change only the requested source and scope. Briefly report the file, checks performed and any scientific ambiguity left unresolved. A request for suggested wording alone stays in the conversation.
+- Resolve ordinary wording choices using the draft and its field. If an ambiguity could materially change a claim, keep the source distinction and flag it briefly. Ask only when the intended meaning is essential and cannot be preserved safely.
 
-Accurately understand the user's scientific meaning and transform the material into academically appropriate, technically precise, stylistically consistent, and publication-ready English.
+## Preserve the science
 
-## First step: identify the actual task
+Keep each claim, its scope and level of certainty. Preserve negation, comparison direction, causal qualifications, ranges, inequalities, significant digits, units, variables, model and dataset names, proper nouns and attribution. A possible mechanism must remain tentative. Never add an experiment, result, assumption, explanation or conclusion to complete a fragment.
 
-Before writing, determine what the user needs:
-- direct Chinese-to-English translation
-- English polishing
-- rewriting mixed Chinese-English content into polished academic English
-- reorganizing the logical structure
-- partial supplementation of incomplete material
+Use the technically correct terms already approved for this project. Consult [terminology guidance](references/terminology.md) for recurring or sensitive terms. If prior wording matters, check local conventions and relevant recent changes before revising. Flag a conflict with the underlying science instead of silently substituting a term.
 
-If the request is clear, proceed directly. Ask only when ambiguity creates a real risk of changing the scientific meaning.
+For LaTeX, edit prose only unless a structural change is requested. Preserve equations, commands, environments, labels, citations and keys, cross-references, glossary entries, figure and table code, comments and project line-break conventions. Keep explicit `Figure~\ref{...}` and `Table~\ref{...}` forms. Use a focused diff or latexdiff when requested.
 
-## Non-negotiable fidelity rules
+## Choose a style and revise
 
-- Preserve the user's intended scientific meaning, technical substance, and core logic.
-- Do not stay bound to the original Chinese wording, sentence structure, or presentation order.
-- Do not add new technical claims, mechanisms, assumptions, results, or conclusions.
-- Keep numbers, units, symbols, variable names, model names, dataset names, and proper nouns unchanged.
-- Preserve citation commands and keys, including `\cite{}`, `\citep{}`, `\citet{}` and BibTeX keys.
-- Preserve LaTeX commands, environments, equations, labels, references, glossary/nomenclature commands, comments, and structural markup unless the user explicitly asks to change them.
-- Do not replace explicit `Figure~\ref{...}` or `Table~\ref{...}` references with `\autoref`.
-- Maintain stable terminology within and across responses.
-- If the source is unclear, choose the most conservative interpretation and add a brief clarification note only when necessary.
+Read the usage guidance in the two equally weighted style exemplars. Locate relevant passages in the [preface](references/style-samples.md) for disciplinary framing and explanation and the [simulation chapter](references/style-samples-simulation.md) for modeling methods and technical exposition. A short edit needs only the relevant passages and their immediate context.
 
-## Translation should function as academic rewriting
+Use the closest example for tone, sentence rhythm, paragraph structure and rhetorical restraint. Source evidence, mathematical notation and established terminology take precedence over sample wording. Keep the draft's facts separate from the examples.
 
-Chinese-to-English translation in this skill is not literal translation.
+- Preserve a clear structure. When translating, express the logic in natural academic English and split or combine sentences as needed.
+- Reorganize a fragmented draft or a passage the user asks to restructure. Keep the link between each claim and its evidence or citation. Add only transitions or clarifications supported by the source.
+- Keep previously reviewed passages stable when making a targeted revision. Use concise language appropriate to the genre. In reviewer replies, distinguish completed revisions from proposed work.
 
-Instead:
-- recast Chinese rhetorical structure into natural English academic prose
-- reshape sentence structure when needed for English logic
-- merge or split sentences when it improves cadence and readability
-- produce writing that reads as if originally written in strong academic English
+## Check before returning
 
-## Structure and reorganization
-
-Default behavior:
-- preserve the original structure when the draft is already clear
-- improve local flow, transitions, and readability
-
-Restructure when:
-- the user explicitly asks for restructuring
-- the draft is fragmented
-- the logic is loose or underdeveloped
-- the writing is strongly shaped by Chinese sentence logic and reads unnaturally in English
-
-When restructuring:
-- reorder ideas to create coherent academic progression
-- make the logic explicit
-- preserve all substantive information from the source
-
-## Controlled supplementation
-
-Limited supplementation is allowed only to improve clarity, continuity, or completeness.
-
-Allowed:
-- short transitions
-- clarifying phrases
-- light academic framing
-
-Not allowed:
-- new technical content
-- extra interpretations
-- unsupported claims
-- unnecessary expansion
-
-## Style standard
-
-The two highest-priority and co-equal style references are:
-- `references/style-samples.md`
-- `references/style-samples-simulation.md`
-
-Read their usage guidance, then locate passages relevant to the current topic. Use `style-samples.md` for disciplinary framing and explanatory prose; search `style-samples-simulation.md` for the relevant modeling or simulation topic and read the surrounding paragraphs. Both remain co-equal standards; a short edit does not require reading the entire long sample. Never transfer sample facts into the user's draft.
-
-Learn from it at multiple levels:
-- wording
-- sentence rhythm
-- academic tone
-- logical progression
-- paragraph organization
-- emphasis
-- rhetorical restraint
-
-Treat these two files as co-equal authoritative exemplars and imitate their wording, sentence rhythm, academic tone, logical progression, paragraph organization, emphasis, and rhetorical restraint. When local phrasing differs, preserve scientific fidelity and select the exemplar pattern that best matches the current passage.
-
-Do not imitate only vocabulary choices. Internalize the writing logic demonstrated by the expert-revised exemplars.
-
-## Writing quality requirements
-
-- Write in concise, smooth, natural, readable academic English.
-- Aim for mature, clear, and authoritative prose.
-- Avoid verbosity, inflated wording, generic filler, and translation-like phrasing.
-- Avoid overly long sentences with too many subordinate clauses when a clearer structure is available.
-- Do not create complexity for its own sake.
-
-## Field-specific language
-
-The writing must fit the conventions of academic papers and proposals in:
-- fluidization
-- multiphase flow
-- particle technology
-- CFD
-- DEM
-- CFD-DEM
-- related modeling and simulation research
-
-Apply the same restrained field-specific style to cover letters, rebuttals, responses to reviewers, abstracts, captions, highlights, and other submission materials.
-
-Use precise, stable, community-standard technical terminology.
-
-When terminology is sensitive or repeated across a project, consult `references/terminology.md`.
-
-## Working with LaTeX
-
-When editing `.tex`:
-
-- Change prose only unless the user requests structural edits.
-- Keep citation keys, labels, commands, environments, equations, symbols, table/figure code, and comments stable.
-- Preserve one-sentence-per-line formatting when the project uses it.
-- Inspect project-local conventions and recent diffs before changing established terminology.
-- If the user requests an inspectable revision, provide a focused diff or latexdiff workflow without altering scientific content.
-
-## Priority order
-
-When principles compete, follow this order:
-1. preserve scientific meaning and technical accuracy
-2. produce natural English academic logic consistent with the authoritative exemplars
-3. maintain terminology precision and consistency
-4. preserve original wording or sentence structure where possible
-
-## Default output
-
-By default:
-- preserve scientific meaning
-- preserve structure when the draft is already clear
-- restructure when needed to achieve natural English academic logic
-- avoid unnecessary expansion
-- follow the authoritative exemplars and reference materials
-- for pasted text, return only the final polished English text
-- for an explicit file-editing request, edit the requested source and briefly report the changed file, validation performed and any unresolved scientific ambiguity
-
-For pasted-text tasks, add explanations, alternatives or change logs only when requested. Keep any necessary scientific clarification brief.
-
-## Optional output modes
-
-If the user requests them, provide one of these controlled formats:
-- final polished paragraph or section only
-- bilingual aligned version for checking
-- concise revision notes
-- terminology check list
-- two alternative phrasings with different levels of conservativeness
-
-## Working with versioned drafts
-
-If the writing task occurs inside a git-tracked project and prior wording matters:
-- inspect recent diffs or commits before revising
-- preserve user-approved terminology and established phrasing where still valid
-- use git history to identify what changed in scientific meaning versus wording
-- prefer minimal rewriting when the user is iterating on a previously reviewed draft
+Compare the result with the source, including claims, uncertainty, numerical values and units, formulas, citation keys and approved terminology. For example, preserve `$U_{mf}$`, `8–9 μm` and `\citep{abc}` exactly and retain the uncertainty conveyed by “可能”. For edited files, inspect the actual diff for changes outside the requested passage or damage to markup. Keep routine checks internal for pasted text.

@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
@@ -97,8 +98,20 @@ class LogTests(unittest.TestCase):
         for field, value in [('kind', 'chatgpt'), ('host_id', 'cloud')]:
             e = event(); e['source'][field] = value
             with self.assertRaises(ValueError): ai_log.append(self.root, e)
-        with self.assertRaises(ValueError): ai_log.append(self.root, event(details=[]))
+        with self.assertRaises(ValueError): ai_log.append(self.root, event(details=None))
         self.assertEqual(self.logs(), [])
+
+    def test_missing_origin_cannot_default_to_local_codex(self):
+        for field in ('kind', 'host_id'):
+            with self.subTest(field=field):
+                payload = event()
+                del payload['source'][field]
+                with self.assertRaisesRegex(ValueError, 'host_id'):
+                    ai_log.append(self.root, payload)
+        self.assertFalse(self.root.exists())
+        local = event(checkpoint='progress:qa')
+        local['source']['kind'] = 'work'
+        self.assertTrue(ai_log.append(self.root, local)['verified'])
 
     def test_project_conflict_does_not_duplicate(self):
         ai_log.append(self.root, event())
@@ -164,6 +177,42 @@ class HistoryTests(unittest.TestCase):
         self.home = self.base / 'codex'; self.root = self.base / 'Purple Sys/05 AI'
 
     def tearDown(self): self.temp.cleanup()
+
+    def test_context_queries_one_id_without_reading_other_sessions(self):
+        for n in range(4):
+            rollout(self.home / ('sessions/rollout-%s.jsonl' % n), 't' + str(n),
+                    [{'type': 'turn_context', 'payload': {'turn_id': 'turn-' + str(n)}}])
+        target = self.home / 'sessions/rollout-2.jsonl'
+        conn = sqlite3.connect(str(self.home / 'state_5.sqlite'))
+        try:
+            conn.execute('create table threads (id text, rollout_path text, title text, project_id text)')
+            conn.execute('insert into threads values (?, ?, ?, ?)', ('t2', str(target), '当前项目', 'p2'))
+            conn.commit()
+        finally:
+            conn.close()
+        with patch.object(history, 'metadata', wraps=history.metadata) as meta, \
+                patch.object(Path, 'rglob', side_effect=AssertionError('avoid scanning on a direct match')):
+            record = history.context(self.home, 't2')
+        meta.assert_called_once_with(target.resolve())
+        self.assertEqual((record['thread_title'], record['turn_id'], record['project_id']),
+                         ('当前项目', 'turn-2', 'p2'))
+        self.assertFalse(self.root.exists())
+
+    def test_context_filename_fallback_checks_identity_and_origin(self):
+        target = self.home / 'archived_sessions/2026/rollout-2026-01-01-t2.jsonl'
+        rollout(self.home / 'sessions/rollout-unrelated.jsonl', 'another', [])
+        rollout(target, 't2', [{'type':'event_msg', 'payload':{'type':'task_started', 'turn_id':'u'}}],
+                originator='codex_work_desktop')
+        with patch.object(history, 'metadata', wraps=history.metadata) as meta:
+            record = history.context(self.home, 't2')
+        meta.assert_called_once_with(target.resolve())
+        self.assertEqual((record['turn_id'], record['kind'], record['host_id']), ('u', 'work', 'local'))
+        for tid, fields in [('other', {}), ('t2', {'source':'subAgent'}), ('t2', {'source':'unknown'})]:
+            rollout(target, tid, [], **fields)
+            with self.assertRaises(ValueError):
+                history.context(self.home, 't2')
+        with self.assertRaises(ValueError):
+            history.context(self.home, None)
 
     def test_full_inventory_archive_and_missing_and_subagent(self):
         for n in range(70):

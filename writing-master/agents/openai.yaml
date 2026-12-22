@@ -1,4 +1,4 @@
 interface:
   display_name: "Writing Master"
   short_description: "面向流态化与多相流研究的学术英语翻译、润色和内容重写"
-  default_prompt: "使用 $writing-master 按两份最高优先级样文润色或重写这段技术文本，并保持科学含义、术语、LaTeX 和 citations 不变。"
+  default_prompt: "使用 $writing-master 润色这段学术英语，保留科学含义、限定语、已定术语、数值、单位、公式和引用，参考两份样文的相关段落。"

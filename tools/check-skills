@@ -1,0 +1,16 @@
+#!/bin/sh
+# Local checks only. Do not install anything, write to a vault, or access the network.
+set -eu
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd -P)
+cd "$root"
+export PYTHONDONTWRITEBYTECODE=1
+export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:/Library/TeX/texbin"
+for py in "${SKILLS_PYTHON:-}" "$root/lib-skills/lib-print/.venv/bin/python" \
+          "$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3" \
+          "$(command -v python3 || true)"; do
+    if [ -n "$py" ] && [ -x "$py" ] && "$py" -B -c 'import yaml,markdown_it,lxml,pypdf,pdfplumber,PIL,docx' 2>/dev/null; then
+        exec "$py" -B tools/check_skills.py "$@"
+    fi
+done
+echo '请用 SKILLS_PYTHON 指向安装了 tools/requirements-test.txt 所列依赖的 Python 3.10+。' >&2
+exit 1

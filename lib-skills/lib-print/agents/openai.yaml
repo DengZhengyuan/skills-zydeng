@@ -1,0 +1,4 @@
+interface:
+  display_name: "LibVault 打印精读"
+  short_description: "制作并核验论文与选定章节的打印阅读 PDF，确认打印后归档并更新入口"
+  default_prompt: "使用 $lib-print 制作 LibVault 中待精读的资料，复用已有译文并检查图表公式。"

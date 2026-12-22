@@ -1,16 +1,18 @@
 ---
 name: lib-import
-description: 将 PDF、MinerU 输出或已有 Markdown 规范入库 LibVault，整理 source、正文、图片、章节、日志和索引，并调用 lib-rc 维护 Reference Card。适用于文献和正式资料入库，不负责正文翻译。
+description: 将 PDF、MinerU 输出或已有 Markdown 规范入库 LibVault，或只读校验条目、原件及图片链接。入库调用 lib-rc 建卡，不负责正文翻译。
 ---
 
 # lib-import
 
 ## 开始前
 
+用户只要求检查时，读取范围内的条目并执行下方只读校验，报告差异后结束。此时不转换、不补文件、不写卡片或日志。正式入库按以下流程执行。
+
 1. 确认当前可访问的是用户指定或当前打开的 LibVault，不根据旧路径猜测。
 2. 必须读取 [references/libvault-contract.md](references/libvault-contract.md)。
 3. 确认 `$lib-rc` 及 `../lib-rc/references/rc-contract.md` 可用。
-4. 读取 vault 的 `README.md`、`SYSTEM-CONVENTIONS.md` 和同类型近期 source 样例。
+4. 读取 vault 的 `README.md`、`SYSTEM-CONVENTIONS.md`、存在时的 `LIBVAULT-PROFILE.json` 和同类型近期 source 样例。`print-reading-v1` 仅在新建 RC 时默认 `reading_plan: 未筛选`，更新已有 RC 保留人工值。其他库不迁移。
 
 ## 固定边界
 
@@ -90,16 +92,14 @@ description: 将 PDF、MinerU 输出或已有 Markdown 规范入库 LibVault，�
 
 文件、图片和 PDF 验证完成后：
 
-1. 调用 `$lib-rc`。
-2. 读取其唯一 `rc-contract.md`。
-3. 生成或更新同文件夹 `RC - <doc-key>.md`。
-4. 让 Dataview 从 RC 动态维护 Topics、Labels、Projects、Reading Status 和 Doc Types。
+1. 调用 `$lib-rc`，按 [RC 契约](../lib-rc/references/rc-contract.md) 和当前库样例生成或更新同文件夹 `RC - <doc-key>.md`。
+2. 让 Dataview 从 RC 动态维护当前库索引。print-reading-v1 使用文献集、可选项目、自动主题、首页阅读安排和 Doc Types，不创建 Reading Status 或 Needs Project Assignment。
 
-Project/use-case 写入 `index`；paper/thesis 的 source 属性写入 `labels`，不要混用。
+Project/use-case 写入 `index`；print-reading-v1 各类型的用户文献集写入 `labels`，其他库按自身约定，不混用。导入只做 RC 筛选准备，不自动翻译全文或生成打印 PDF。
 
 ### 7. 日志与临时目录
 
-- 成功完成全部验证后，向 `98 Logs/Import.md` 追加日期、doc key、doc type、source folder 和待核对事项。
+- 先完成下方正式验收和内容核对，通过后再向 `98 Logs/Import.md` 追加日期、doc key、doc type、source folder 和待核对事项。
 - 成功后清理本次创建的 MinerU 临时目录。
 - 失败时保留临时目录并报告位置和原因。
 
@@ -110,10 +110,15 @@ Project/use-case 写入 `index`；paper/thesis 的 source 属性写入 `labels`�
 从本 skill 目录运行，或使用解析后的脚本绝对路径：
 
 ```bash
-python scripts/validate_entry.py --source-dir "/path/to/source-folder"
+python scripts/validate_entry.py --source-dir "/path/to/source-folder" --strict
 ```
 
-该脚本只读检查结构，不自动修复或写入 vault。它按 Markdown 解析图片链接，识别带空格、编码及引用式链接的图片；仅识别明确的 MinerU 中间文件命名，正常 source 标题中的 `model` 等词不构成错误。脚本通过后仍需抽查正文、公式和 metadata 语义。
+脚本只读。正式验收使用 `--strict`。检查未完成的草稿可省略该参数，缺原件、缺索引或缺少必要入口等会以警告提示。草稿通过不能用于记录成功。加 `--json` 可获取结构化报告。
+
+- 核对主文和 RC 的 doc-key、原件及对应链接。论文在 H1 后保留形如 `- Source PDF: [[PDF - 题名.pdf]]` 的可见行。书籍、手册的主文须能链接到全部章节。
+- 图片使用本条目的 `images/`。Markdown 链接可带括号、标题或采用引用式。空格用 `%20` 编码或以尖括号包围路径，如 `![](<images/a b.png>)`。非标准嵌入、HTML 图像等另行核对。
+- 精读库查 `02 Index/Doc Types/Doc Types Index.md`。旧库默认查 `02 Index/Doc Types/Reference Cards.md`，如实际入口不同，用 `--index-page "库内相对路径"` 指定。检查页面存在后，另验 Dataview 是否确实能查到此卡。
+- 脚本不判断公式、图片内容、DOI、URL 或元数据语义，不写导入日志。检查来源与正文后再记录，最后读回日志。
 
 修改脚本后运行 `python -m unittest discover -s tests -v`，验证正常 source、中间文件、图片链接及只读性；测试只使用临时目录。
 
@@ -126,7 +131,7 @@ python scripts/validate_entry.py --source-dir "/path/to/source-folder"
 - 所有图片引用存在。
 - manual/book 主 Markdown 能链接章节。
 - 正式库没有 MinerU 中间文件。
-- RC 能由 Reference Cards Dataview 查询。
+- 当前库的全库索引能动态查到该 RC。
 - `98 Logs/Import.md` 已追加记录。
 
 ## 输出给用户

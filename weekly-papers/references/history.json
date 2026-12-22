@@ -1,0 +1,142 @@
+[
+  {
+    "issue": 0,
+    "index": 1,
+    "doi": "10.1016/j.cej.2026.181119",
+    "title": "Study on flow characteristics of porous carbon ultrafine particles in the high-velocity fluidized bed",
+    "question": "多孔碳细粉在快速流化时混得更匀吗？"
+  },
+  {
+    "issue": 0,
+    "index": 2,
+    "doi": "10.1016/j.powtec.2026.123360",
+    "title": "Experimental and CFD investigation of mixing in a pulsed fluidized bed with a highly disparate coarse-fine binary system",
+    "question": "粗细颗粒混合，先调配比还是脉动？"
+  },
+  {
+    "issue": 0,
+    "index": 3,
+    "doi": "10.1016/j.powtec.2026.123077",
+    "title": "A CFD-DEM validation of fluidisation-based models for the granular bond number",
+    "question": "升降气速的滞后能反映粉体黏性吗？"
+  },
+  {
+    "issue": 0,
+    "index": 4,
+    "doi": "10.1016/j.ces.2025.122977",
+    "title": "The hydrodynamics of pseudo-2D and 3D bubbling fluidized beds: A magnetic resonance imaging study",
+    "question": "15 mm 厚的准二维床会改变哪些测量值？"
+  },
+  {
+    "issue": 0,
+    "index": 5,
+    "doi": "10.1016/j.ces.2026.125275",
+    "title": "Mechanistic integration of interparticle forces into umf prediction for fine and ultrafine particles",
+    "question": "计入颗粒间作用力，起流速度预测更准吗？"
+  },
+  {
+    "issue": 0,
+    "index": 6,
+    "doi": "10.1016/j.ces.2026.125210",
+    "title": "Numerical investigation of cohesive powder fluidization in metal powder energy systems via a coarse-grained CFD-DEM framework incorporating the SJKR model",
+    "question": "粗粒化后，如何检验黏附模型？"
+  },
+  {
+    "issue": 0,
+    "index": 7,
+    "doi": "10.1016/j.cej.2026.183832",
+    "title": "Confined Si growth within porous carbon via chemical vapor deposition: Pore reconstruction, lithium-storage kinetics and interphase stability",
+    "question": "硅含量从 50% 增至 55%，孔内有何变化？"
+  },
+  {
+    "issue": 0,
+    "index": 8,
+    "doi": "10.1016/S1872-5805(26)61114-6",
+    "title": "Silicon deposition in the pores of a microporous carbon enables stable high-performance silicon/carbon anodes",
+    "question": "提高微孔占比，硅更容易在孔内成核吗？"
+  },
+  {
+    "issue": 0,
+    "index": 9,
+    "doi": "10.1016/j.carbon.2026.121966",
+    "title": "Localized graphitization of porous carbon hosts for tens kilogram class vapor-deposited Si/C anodes",
+    "question": "局部石墨化会怎样影响大批量沉硅时的成核？"
+  },
+  {
+    "issue": 0,
+    "index": 10,
+    "doi": "10.1016/j.ces.2026.124319",
+    "title": "Linking spout fluidization hydrodynamics to pyrolytic carbon deposition characteristics in a fluidized bed chemical vapor deposition reactor",
+    "question": "冷态流场差异能追踪到热态包覆层吗？"
+  },
+  {
+    "issue": 1,
+    "index": 1,
+    "doi": "10.1016/0032-5910(89)80016-6",
+    "title": "Behavior of cohesive powders in narrow-diameter fluidized beds",
+    "question": "床面已经鼓泡，床底也流化了吗？"
+  },
+  {
+    "issue": 1,
+    "index": 2,
+    "doi": "10.1252/kakoronbunshu.24.69",
+    "title": "Studies on Hold-up and Agglomeration of Fine Particles in a Powder-Particle Fluidized Bed",
+    "question": "细粉在床内积得越多，会先出现什么变化？"
+  },
+  {
+    "issue": 1,
+    "index": 3,
+    "doi": "10.3390/app8091469",
+    "title": "Improving Fluidization Hydrodynamics of Group C Particles by Mixing with Group B Particles",
+    "question": "少量 B 类砂粒能缓解活性炭粉沟流吗？"
+  },
+  {
+    "issue": 1,
+    "index": 4,
+    "doi": "10.1002/aic.70466",
+    "title": "Flow characteristics and regime transitions in fluidization systems of Group C+ particles",
+    "question": "怎样从压差波动辨认流型转变？"
+  },
+  {
+    "issue": 1,
+    "index": 5,
+    "doi": "10.1016/j.powtec.2016.07.062",
+    "title": "Characterization of fluidized nanoparticle agglomerates by using adhesive CFD-DEM simulation",
+    "question": "把团聚体当作 DEM 颗粒，能看见破团吗？"
+  },
+  {
+    "issue": 1,
+    "index": 6,
+    "doi": "10.1021/acs.iecr.6c01380",
+    "title": "Resolving Multiscale Diffusion in a Nanoparticle Fluidized Bed Atomic Layer Deposition Reactor by an Extended Two-Fluid-Population Balance Model",
+    "question": "团聚和停留时间怎样共同影响前驱体利用率？"
+  },
+  {
+    "issue": 1,
+    "index": 7,
+    "doi": "10.1016/0009-2509(95)00172-2",
+    "title": "Silicon deposition from silane or disilane in a fluidized bed - Part I: Experimental study",
+    "question": "沉硅时，细粉生成和床层团聚会同步吗？"
+  },
+  {
+    "issue": 1,
+    "index": 8,
+    "doi": "10.1016/j.est.2026.122267",
+    "title": "Mesoporous carbon pore size regulation enhances Si/C anode performance in lithium-ion batteries",
+    "question": "增大介孔能一直改善硅碳颗粒的稳定性吗？"
+  },
+  {
+    "issue": 1,
+    "index": 9,
+    "doi": "10.1016/S1872-5805(26)61109-2",
+    "title": "Changing the carbon framework to produce low-expansion silicon-carbon composites for high-performance lithium-ion batteries",
+    "question": "微孔约 1.9 nm 时，碳颗粒选多大？"
+  },
+  {
+    "issue": 1,
+    "index": 10,
+    "doi": "10.1016/j.powtec.2025.120775",
+    "title": "Mixing indices in up-scaled simulations",
+    "question": "粗粒化前后，该用哪个指标比较混合？"
+  }
+]

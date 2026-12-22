@@ -1,4 +1,4 @@
 interface:
   display_name: "Purple Periodic"
-  short_description: "维护 Purple Sys daily、weekly 和 monthly 工作流"
-  default_prompt: "使用 $purple-periodic 按分层来源整理本次 daily、weekly、monthly 或归档任务，不扫描整个 vault。"
+  short_description: "按项目、人物和事项回顾 Purple Sys 周月进展，并支持专题及 Daily 归档"
+  default_prompt: "使用 $purple-periodic 生成指定周期的回顾，读完当期会议总结并通读项目推进会议的校订逐字稿，按项目写清人物贡献、跨场变化和截止状态，附来源与覆盖范围。成稿后逐项双向核验，已要求打印时用核验通过的正文出稿。"

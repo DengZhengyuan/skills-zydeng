@@ -1,3 +1,11 @@
 .DS_Store
 __pycache__/
 *.pyc
+.venv/
+.pytest_cache/
+xcrun_db
+.env
+.env.*
+*.pem
+*.key
+*.bundle

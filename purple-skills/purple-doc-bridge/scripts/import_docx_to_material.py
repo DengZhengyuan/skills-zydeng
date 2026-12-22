@@ -155,6 +155,17 @@ def normalize_markdown_structure(text: str, *, title: str) -> str:
 def normalize_prose(text: str) -> str:
     if not text:
         return text
+    # Literal spans can include tabs, escaped quotes and examples of headings.
+    spans: list[str] = []
+    prefix = "\u0000literal-"
+    while prefix in text:
+        prefix += "-"
+
+    def reserve(match: re.Match[str]) -> str:
+        spans.append(match.group(0))
+        return f"{prefix}{len(spans) - 1}\u0000"
+
+    text = re.sub(r"(?<!\x60)(\x60+)(?!\x60).*?(?<!\x60)\1(?!\x60)", reserve, text, flags=re.S)
     lines = text.replace("\r\n", "\n").replace("\r", "\n").splitlines()
     normalized: list[str] = []
 
@@ -176,7 +187,8 @@ def normalize_prose(text: str) -> str:
             normalized.append(f"### （{subsection.group(1)}）{subsection.group(2).strip()}")
             continue
 
-        numbered = re.match(r"^(\s*)(\d+)(?:[、．]|\\\.)\s*(.+)$", line)
+        # A full-width (or escaped) decimal point between digits is not a list marker.
+        numbered = re.match(r"^(\s*)(\d+)(?:、|(?:．|\\\.)(?!\d))\s*(.+)$", line)
         if numbered:
             normalized.append(f"{numbered.group(1)}{numbered.group(2)}. {numbered.group(3).strip()}")
             continue
@@ -186,6 +198,7 @@ def normalize_prose(text: str) -> str:
     normalized = normalize_list_spacing(normalized)
     text = "\n".join(normalized)
     text = normalize_chinese_quotes(text)
+    text = re.sub(re.escape(prefix) + r"(\d+)\x00", lambda m: spans[int(m[1])], text)
     return text + ("\n" if lines else "")
 
 
@@ -255,7 +268,7 @@ def remove_duplicate_opening_title(text: str, *, title: str) -> str:
 
     if first == title or (normalized_title and first == normalized_title):
         del lines[first_index]
-        return "\n".join(lines).strip()
+        return "\n".join(lines).strip("\n")
     return text
 
 
@@ -375,6 +388,7 @@ def write_material(
     attach_original: bool,
     daily_note: str | None,
     force: bool,
+    force_attachment: bool = False,
 ) -> Path:
     if not docx_path.exists():
         raise FileNotFoundError(docx_path)
@@ -392,7 +406,12 @@ def write_material(
 
     output_path = resolve_output(vault, title, output).resolve()
     material_root = (vault / "03 Material").resolve()
+    require_within(material_root, vault, label="Material root")
     require_within(output_path, material_root, label="Material output")
+    if output_path.suffix.lower() != ".md" or output_path == docx_path.resolve():
+        raise ValueError("Material output must be a separate Markdown file")
+    if force_attachment and not attach_original:
+        raise ValueError("--force-attachment requires --attach-original")
     if output_path.exists() and not force:
         raise FileExistsError(f"Material note already exists; use --force only after confirming overwrite: {output_path}")
 
@@ -412,6 +431,8 @@ def write_material(
             daily_path = vault / daily_path
         daily_path = daily_path.resolve()
         require_within(daily_path, vault, label="Daily note")
+        if daily_path in (output_path, docx_path.resolve()):
+            raise ValueError("Daily backlink destination must be separate from both source and Material")
         if not daily_path.exists():
             raise FileNotFoundError(f"Daily note does not exist; refusing to create it implicitly: {daily_path}")
         daily_text = daily_path.read_text(encoding="utf-8")
@@ -423,6 +444,7 @@ def write_material(
         media_target = Path("images") / note_key / media_name
         destination = output_path.parent / media_target
         require_within(destination, output_path.parent / "images", label="Extracted media")
+        require_within(destination, material_root, label="Extracted media")
         old_target = (Path("images") / relative).as_posix()
         body = body.replace(old_target, quote(media_target.as_posix(), safe="/"))
         if destination.exists() and destination.read_bytes() != content:
@@ -435,14 +457,22 @@ def write_material(
     attachment_line = ""
     if attach_original:
         attachment_dir = vault / "03 Material" / "attachments"
-        attachment_dir.mkdir(parents=True, exist_ok=True)
         attachment_path = attachment_dir / docx_path.name
-        if attachment_path.exists() and attachment_path.resolve() != docx_path.resolve() and not force:
+        require_within(attachment_path, material_root, label="Original attachment")
+        if attachment_path.is_symlink() or attachment_path.resolve() in (output_path, daily_path):
+            raise ValueError("Original attachment must be a separate regular file")
+        same_file = attachment_path.exists() and attachment_path.samefile(docx_path)
+        identical = same_file or (attachment_path.exists() and attachment_path.read_bytes() == docx_path.read_bytes())
+        if attachment_path.exists() and not identical and not force_attachment:
             raise FileExistsError(
-                f"attachment already exists; use --force only after confirming overwrite: {attachment_path}"
+                f"attachment differs; --force covers only the note. Confirm --force-attachment: {attachment_path}"
             )
-        if attachment_path.resolve() != docx_path.resolve():
-            shutil.copy2(docx_path, attachment_path)
+        if not identical:
+            attachment_dir.mkdir(parents=True, exist_ok=True)
+            with docx_path.open("rb") as src, attachment_path.open("wb" if force_attachment else "xb") as dst:
+                shutil.copyfileobj(src, dst)
+            if attachment_path.read_bytes() != docx_path.read_bytes():
+                raise OSError("Copied attachment differs from the source DOCX")
         attachment_line = f"\n## 来源文件\n\n- [[03 Material/attachments/{attachment_path.name}]]\n\n"
 
     text = frontmatter
@@ -452,13 +482,22 @@ def write_material(
         text += "\n" + body.strip("\n") + "\n"
     for destination, content in media_destinations:
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_bytes(content)
-    output_path.write_text(text, encoding="utf-8")
+        if not destination.exists():
+            with destination.open("xb") as handle:
+                handle.write(content)
+        if destination.read_bytes() != content:
+            raise OSError(f"Extracted media readback differs: {destination}")
+    with output_path.open("w" if force else "x", encoding="utf-8") as handle:
+        handle.write(text)
+    if output_path.read_text(encoding="utf-8") != text:
+        raise OSError(f"Material note readback differs: {output_path}")
 
     if daily_path is not None:
         if daily_backlink not in daily_text:
             with daily_path.open("a", encoding="utf-8") as handle:
                 handle.write(f"\n- 新增 Material：{daily_backlink}\n")
+            if daily_backlink not in daily_path.read_text(encoding="utf-8"):
+                raise OSError(f"Missing backlink in Daily note: {daily_path}")
 
     return output_path
 
@@ -475,7 +514,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--created", default=dt.date.today().isoformat(), help="Created date.")
     parser.add_argument("--attach-original", action="store_true", help="Copy original DOCX to 03 Material/attachments.")
     parser.add_argument("--daily-note", help="Optional daily note path to append a short backlink.")
-    parser.add_argument("--force", action="store_true", help="Overwrite an existing note or attachment after explicit confirmation.")
+    parser.add_argument("--force", action="store_true", help="Replace only the explicitly approved Material note.")
+    parser.add_argument("--force-attachment", action="store_true", help="With --attach-original, allow replacing this specific attachment.")
     return parser.parse_args(argv)
 
 
@@ -494,6 +534,7 @@ def main(argv: list[str]) -> int:
             attach_original=args.attach_original,
             daily_note=args.daily_note,
             force=args.force,
+            force_attachment=args.force_attachment,
         )
     except Exception as exc:
         print(f"error: {exc}", file=sys.stderr)

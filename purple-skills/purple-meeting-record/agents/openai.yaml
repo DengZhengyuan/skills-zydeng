@@ -1,4 +1,4 @@
 interface:
   display_name: "Purple Meeting Record"
-  short_description: "校订并归档完整逐字稿，生成标准总结与 daily/log 回填稿"
-  default_prompt: "使用 $purple-meeting-record 先依据 Purple Sys 校订这份 transcript，保留完整校订稿及更正记录；总结默认标准，不额外生成建议或下一步。提供校订稿、总结及 daily/log 的完整稿包，在我审阅并明确授权写入后归档并验证链接。"
+  short_description: "整理会议详细总结和校订逐字稿，按用户所选事项同步归档及回填"
+  default_prompt: "使用 $purple-meeting-record 整理这次记录，默认详细总结和完整校订逐字稿；我挑选事项时，逐字稿、总结和 Daily／日志均按所选范围整理，沿用审阅与写入授权流程。"

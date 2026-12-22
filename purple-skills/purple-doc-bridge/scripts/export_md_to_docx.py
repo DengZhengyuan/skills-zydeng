@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
+import posixpath
+import xml.etree.ElementTree as ET
+import zipfile
 import json
 import re
 import shutil
@@ -18,52 +22,84 @@ TEMP_ROOT = Path(tempfile.gettempdir()) / "purple-doc-bridge"
 
 
 def strip_frontmatter(text: str) -> str:
-    if not text.startswith("---"):
+    """Only remove a leading YAML mapping. Two horizontal rules may enclose ordinary prose."""
+    lines = text.splitlines(keepends=True)
+    if not lines or lines[0].rstrip() != "---":
         return text
-    lines = text.splitlines()
-    for index in range(1, len(lines)):
-        if lines[index].strip() == "---":
-            return "\n".join(lines[index + 1 :]).lstrip() + "\n"
-    return text
+    end = next((i for i, line in enumerate(lines[1:], 1) if line.rstrip() in {"---", "..."}), None)
+    if end is None:
+        return text
+    try:
+        import yaml
+    except ImportError as exc:
+        raise RuntimeError("PyYAML is needed to distinguish frontmatter from horizontal rules") from exc
+    try:
+        fields = yaml.safe_load("".join(lines[1:end]))
+    except yaml.YAMLError:
+        return text
+    if not isinstance(fields, dict) or not fields or not all(isinstance(k, str) for k in fields):
+        return text
+    return "".join(lines[end + 1:])
 
 
-def normalize_wikilinks(text: str) -> str:
-    text = re.sub(r"!\[\[([^\]]+)\]\]", lambda m: f"[attachment: {m.group(1).strip()}]", text)
+def inline_text(node) -> str:
+    if isinstance(node, list):
+        return "".join(inline_text(child) for child in node)
+    if not isinstance(node, dict):
+        return ""
+    kind, content = node.get("t"), node.get("c", [])
+    if kind == "Str":
+        return content
+    if kind in {"Space", "SoftBreak", "LineBreak"}:
+        return " "
+    if kind in {"Code", "Math"}:
+        return content[-1]
+    return inline_text(content)
 
-    def replace_link(match: re.Match[str]) -> str:
-        target = match.group(1).strip()
-        if "|" in target:
-            return target.split("|", 1)[1].strip()
-        return target
 
-    return re.sub(r"\[\[([^\]]+)\]\]", replace_link, text)
-
-
-def flatten_callouts(text: str) -> str:
-    output: list[str] = []
-    callout_marker = re.compile(r"^>\s*\[![A-Za-z0-9_-]+\][+-]?\s*(.*)$")
-    for line in text.splitlines():
-        marker = callout_marker.match(line)
-        if marker:
-            title = marker.group(1).strip()
-            if title:
-                output.append(f"> {title}")
-            continue
-        if line.startswith("> "):
-            output.append(line[2:])
-        elif line == ">":
-            output.append("")
-        else:
-            output.append(line)
-    return "\n".join(output).rstrip() + "\n"
+def normalize_obsidian(node):
+    """Transform parsed markup only, leaving inline code and literal blocks intact."""
+    if isinstance(node, list):
+        return [normalize_obsidian(child) for child in node]
+    if not isinstance(node, dict):
+        return node
+    kind, content = node.get("t"), node.get("c")
+    if kind in {"Code", "CodeBlock", "Math", "RawBlock", "RawInline"}:
+        return node
+    if kind in {"Link", "Image"} and "wikilink" in content[0][1]:
+        if kind == "Link":
+            return {"t": "Span", "c": [["", [], []], content[1]]}
+        target = content[2][0]
+        label = inline_text(content[1])
+        suffix = "|" + label if label and label != target else ""
+        return {"t": "Str", "c": f"[attachment: {target}{suffix}]"}
+    if kind == "Figure" and len(content[2]) == 1:
+        block = content[2][0]
+        if block["t"] in {"Plain", "Para"} and len(block["c"]) == 1:
+            image = block["c"][0]
+            if image["t"] == "Image" and "wikilink" in image["c"][0][1]:
+                return {"t": "Para", "c": [normalize_obsidian(image)]}
+    if kind == "BlockQuote" and content and content[0]["t"] in {"Plain", "Para"}:
+        parts = content[0]["c"]
+        if parts and parts[0]["t"] == "Str":
+            marker = re.match(r"^\[![\w-]+\][+-]?", parts[0]["c"])
+            if marker:
+                parts[0]["c"] = parts[0]["c"][marker.end():]
+                if not parts[0]["c"]:
+                    parts.pop(0)
+                    if parts and parts[0]["t"] in {"Space", "SoftBreak", "LineBreak"}:
+                        parts.pop(0)
+                if not parts:
+                    content.pop(0)
+    return {key: normalize_obsidian(value) for key, value in node.items()}
 
 
 def read_source_document(path: Path) -> dict:
     """Resolve each source's images before merging Pandoc document trees."""
-    text = path.read_text(encoding="utf-8")
-    text = flatten_callouts(normalize_wikilinks(strip_frontmatter(text)))
-    result = run(["pandoc", "-f", "markdown", "-t", "json"], capture=True, input_text=text)
-    document = json.loads(result.stdout)
+    text = strip_frontmatter(path.read_text(encoding="utf-8-sig"))
+    reader = "markdown-yaml_metadata_block+wikilinks_title_after_pipe"
+    result = run(["pandoc", "-f", reader, "-t", "json"], capture=True, input_text=text)
+    document = normalize_obsidian(json.loads(result.stdout))
     missing: list[str] = []
 
     def resolve_images(node: object) -> None:
@@ -106,14 +142,74 @@ def run(cmd: list[str], *, capture: bool = False, input_text: str | None = None)
     )
 
 
-def verify_docx(path: Path, title: str | None) -> str:
+def check_content(document: dict, plain: str, path: Path) -> None:
+    """Check headings, quantities in visible text and embedded images before publishing."""
+    headings = []
+    images = 0
+    number = re.compile(r"\d+(?:[.．]\d+)?")
+
+    def collect(node):
+        nonlocal images
+        if isinstance(node, list):
+            for child in node:
+                collect(child)
+        if not isinstance(node, dict):
+            return
+        kind, value = node.get("t"), node.get("c")
+        if kind == "Image":
+            images += 1
+            return  # alt text need not appear in the body
+        if kind == "Header":
+            headings.append(node)
+        for child in node.values():
+            collect(child)
+
+    def render(blocks):
+        # Compare the same rendered notation on both sides (e.g. CO₂, 10⁻³ and U_(mf)).
+        source = {"pandoc-api-version": document["pandoc-api-version"], "meta": {}, "blocks": blocks}
+        return run(["pandoc", "-f", "json", "-t", "plain", "--wrap=none"], capture=True,
+                   input_text=json.dumps(source, ensure_ascii=False)).stdout
+
+    collect(document["blocks"])
+    compact = "".join(plain.split()).casefold()
+    labels = render(headings).splitlines() if headings else []
+    missing = [h for h in labels if "".join(h.split()).casefold() not in compact]
+    if missing:
+        raise RuntimeError(f"Missing headings on DOCX readback: {missing[:5]}")
+    lost = Counter(number.findall(render(document["blocks"]))) - Counter(number.findall(plain))
+    if lost:
+        raise RuntimeError(f"Missing numeric values on DOCX readback: {list(lost)[:8]}")
+    if not images:
+        return
+    with zipfile.ZipFile(path) as package:
+        embedded = 0
+        for part in ("document", "footnotes", "endnotes"):
+            rels = f"word/_rels/{part}.xml.rels"
+            if rels not in package.namelist():
+                continue
+            targets = {r.get("Id"): r.get("Target") for r in ET.fromstring(package.read(rels))
+                       if r.get("Type", "").endswith("/image") and r.get("TargetMode") != "External"}
+            tree = ET.fromstring(package.read(f"word/{part}.xml"))
+            for blip in tree.findall(".//{*}blip"):
+                ref = next((v for k, v in blip.attrib.items() if k.endswith("}embed")), None)
+                if ref in targets:
+                    media = posixpath.normpath(posixpath.join("word", unquote(targets[ref]))).lstrip("/")
+                    if media in package.namelist() and package.getinfo(media).file_size:
+                        embedded += 1
+        if embedded < images:
+            raise RuntimeError(f"DOCX media check failed: expected {images} images, embedded {embedded}")
+
+
+def verify_docx(path: Path, title: str | None, document: dict | None = None) -> str:
     # DOCX Title paragraphs become metadata on readback; standalone includes them.
-    result = run(["pandoc", str(path), "-t", "plain", "--standalone"], capture=True)
+    result = run(["pandoc", str(path), "-t", "plain", "--standalone", "--wrap=none"], capture=True)
     plain = result.stdout.strip()
     if not plain:
         raise RuntimeError("pandoc plain-text verification returned empty output")
     if title and title not in plain[:2000]:
         raise RuntimeError(f"title not found in DOCX plain-text verification: {title}")
+    if document is not None:
+        check_content(document, plain, path)
     return plain
 
 
@@ -139,6 +235,8 @@ def build_docx(
         raise FileNotFoundError(template)
 
     output = output.expanduser().resolve()
+    if output.suffix.lower() != ".docx" or output in sources or (template and output == template.resolve()):
+        raise ValueError("Output must be a separate DOCX file")
     if output.exists() and not force:
         raise FileExistsError(f"output already exists; use --force only after confirming overwrite: {output}")
     documents = [read_source_document(source) for source in sources]
@@ -166,9 +264,12 @@ def build_docx(
         run(cmd)
 
         if verify:
-            verify_docx(temp_docx, title)
+            verify_docx(temp_docx, title, document)
 
-        shutil.copy2(temp_docx, output)
+        with temp_docx.open("rb") as source_file, output.open("wb" if force else "xb") as final:
+            shutil.copyfileobj(source_file, final)
+        if output.read_bytes() != temp_docx.read_bytes():
+            raise OSError("Published DOCX differs from the verified file")
 
     return output
 

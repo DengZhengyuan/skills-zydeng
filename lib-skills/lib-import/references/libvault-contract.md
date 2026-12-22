@@ -24,6 +24,8 @@
   images/
 ```
 
+print-reading-v1 的库额外具有 `04 Print/未打印/`（待打印）及 `04 Print/`（用户已确认打印）；它们是衍生产物，不替代 source 原始 PDF。先按 `LIBVAULT-PROFILE.json` 选择 RC contract。
+
 Vault 支撑层：
 
 ```text
@@ -55,7 +57,7 @@ Vault 支撑层：
 - 把原始 PDF 放在 source folder 根目录，命名为 `PDF - <doc-key>.pdf`。
 - 多 PDF 使用 `PDF - <doc-key> - <desc>.pdf`。
 - 已有同一 source 时优先复用，不制造重复副本。
-- Paper 在正文 H1 下保留 DOI、URL 和 `Source PDF` 可见链接。
+- Paper 在正文 H1 后、下一节标题前保留 DOI、URL 和 `Source PDF` 可见行，后者链接同条目的原始 PDF，不能用打印版代替。
 - RC body 同时保留对应 source/PDF/DOCX 入口。
 - 无法确认 DOI、URL 或 metadata 时留空或标为待核对。
 
@@ -92,10 +94,10 @@ Paper 轻量体检至少检查：
 
 1. 读取 sibling skill 的 [RC contract](../../lib-rc/references/rc-contract.md)。
 2. 生成或更新同文件夹 RC。
-3. 让 Dataview 从 RC 动态生成 Topics、Labels、Projects、Reading Status 和 Doc Types。
+3. 让 Dataview 从 RC 动态生成当前 profile 的索引；print-reading-v1 不创建旧阅读状态和待分配项目页面。
 4. 不手写 RC 列表，不直接索引正文 MD。
 
-项目/use-case 只写入 `index`；paper/thesis source 属性只写入 `labels`，不要混用。
+项目/use-case 只写入 `index`；print-reading-v1 各类型的用户文献集写入 `labels`，其他库沿用各自约定，不混用。
 
 ## 临时文件与日志
 
@@ -107,7 +109,7 @@ Paper 轻量体检至少检查：
 
 用户提供的既有 MinerU 输出默认只读，不删除。
 
-成功入库并完成 RC/链接验证后，向 `98 Logs/Import.md` 追加一条简短记录，包括日期、doc key、doc type、source folder 和待核对事项。不要改写旧日志。
+完成正式结构验收、RC 和内容核验后，向 `98 Logs/Import.md` 追加一条简短记录，包括日期、doc key、doc type、source folder 和待核对事项。不要改写旧日志。
 
 ## 验收标准
 
@@ -118,7 +120,7 @@ Paper 轻量体检至少检查：
 - 所有 `images/...` 引用存在。
 - manual/book 主 Markdown 能链接章节。
 - 正式库没有 MinerU 中间文件。
-- RC 可由 `02 Index/Doc Types/Reference Cards.md` 查询。
+- RC 可由当前库的全库入口查询；print-reading-v1 使用 `02 Index/Doc Types/Doc Types Index.md`。
 - `98 Logs/Import.md` 已追加简短记录。
 
-从 `lib-import/` skill 目录运行 `python scripts/validate_entry.py --source-dir "/path/to/source-folder"` 做只读结构检查，再进行人工抽查。解释器需要 `PyYAML` 和 `markdown-it-py`；脚本通过不代表公式语义或 Dataview 实际渲染已经验证。
+从 `lib-import/` skill 目录运行 `python scripts/validate_entry.py --source-dir "/path/to/source-folder" --strict` 做只读结构检查，再进行人工抽查。解释器需要 `PyYAML` 和 `markdown-it-py`；脚本通过不代表公式语义或 Dataview 实际渲染已经验证。

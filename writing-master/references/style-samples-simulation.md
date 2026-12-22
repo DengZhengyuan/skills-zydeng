@@ -15,6 +15,8 @@ It is co-equal with `references/style-samples.md`, and the English was revised b
 
 ## Usage
 
+**Using equations.** The paired paragraphs retain the chapter's edited prose. Inline symbols were restored from the corresponding bilingual Word paragraphs (April 2026). Numbered equations follow the November 2026 author revision, checked against the editorial copy. Equation (9-6) lists the forces, and (9-7) restates Newton's second law. Use the manuscript being edited for its own notation, equation numbering and scientific claims.
+
 - Treat this sample and `references/style-samples.md` as parallel highest-priority style standards.
 - Use this file to learn how the same editor handles explanatory prose, method introduction, chapter-level progression, and technically dense discussion.
 - Never reuse its factual content in unrelated writing.
@@ -98,13 +100,17 @@ In fluidized systems, Computational Fluid Dynamics (CFD) is the most commonly us
 
 ## 9.1.1 Fundamental Principles and Advantages of the CFD Method
 
-不同于以宏观结构假设为基础的分区模型，计算流体力学方法直接以基本守恒定律为出发点。这些定律源于最基本的物理原理，具有明确的物理基础和普适性。这些物理定律通常用微分方程表达，例如，流体流动时的动量守恒是由Navier-Stokes式（NS方程）描述的。通过代数变形，可以将其表示成牛顿第二定律 的形式：
+不同于以宏观结构假设为基础的分区模型，计算流体力学方法直接以基本守恒定律为出发点。这些定律源于最基本的物理原理，具有明确的物理基础和普适性。这些物理定律通常用微分方程表达，例如，流体流动时的动量守恒是由Navier-Stokes式（NS方程）描述的。通过代数变形，可以将其表示成牛顿第二定律 $\mathbf{F} = m\mathbf{a}$ 的形式：
 
-Unlike compartment models, which are based on macroscopic structural assumptions, CFD takes the fundamental conservation laws as its point of departure. These laws originate from the most basic principles of physics and possess a clear physical foundation and universality within the continuum framework. These laws are typically expressed as differential equations. For example, the conservation of momentum in fluid flow is described using the Navier-Stokes (NS) equations. Through algebraic manipulation, these can be expressed in the form of Newton's second law, :
+Unlike compartment models, which are based on macroscopic structural assumptions, CFD takes the fundamental conservation laws as its point of departure. These laws originate from the most basic principles of physics and possess a clear physical foundation and universality within the continuum framework. These laws are typically expressed as differential equations. For example, the conservation of momentum in fluid flow is described using the Navier-Stokes (NS) equations. Through algebraic manipulation, these can be expressed in the form of Newton's second law, $\mathbf{F} = m\mathbf{a}$:
 
-式左侧表示流体内部所受的压力、内部应力和外力（如重力）之和，即所有作用在流体上的力 ；右侧的流体密度代表单位体积的质量，括号内的项则表示流体的加速度 。无论研究对象如何变化，NS方程的形式始终保持不变。
+$$
+\left( -\mathbf{\nabla}p + \mu\mathbf{\nabla}^{2}\mathbf{u} + \rho\mathbf{g} \right) = \rho\left( \frac{\partial\mathbf{u}}{\partial t} + \mathbf{u} \cdot \mathbf{\nabla}\mathbf{u} \right)\tag{9-1}
+$$
 
-The left-hand side of the equation represents the sum of all forces acting on the fluid, , including the pressure, internal stresses, and external forces (such as gravity). On the right-hand side, the fluid density corresponds to the mass term, , while the terms in parentheses represent the acceleration of the fluid, . Regardless of the specific system being studied, the form of the NS equations remains invariant.
+式左侧表示流体内部所受的压力、内部应力和外力（如重力）之和，即所有作用在流体上的力 $\mathbf{F}$；右侧的流体密度代表单位体积的质量 $m$，括号内的项则表示流体的加速度 $\mathbf{a}$。无论研究对象如何变化，NS方程的形式始终保持不变。
+
+The left-hand side of the equation represents the sum of all forces acting on the fluid, $\mathbf{F}$, including the pressure, internal stresses, and external forces (such as gravity). On the right-hand side, the fluid density corresponds to the mass term, $m$, while the terms in parentheses represent the acceleration of the fluid, $\mathbf{a}$. Regardless of the specific system being studied, the form of the NS equations remains invariant.
 
 除了动量守恒定律，计算流体力学方法中还常用到质量守恒定律、能量守恒定律等基本物理定律。这些定律同样可以用微分方程的形式来描述，其方程形式在不同的研究体系中保持一致。这类微分方程通常被称为控制方程。
 
@@ -126,9 +132,13 @@ Governing equations can describe mass conservation, momentum conservation, and e
 
 Governing equations can be interpreted from a more universal form to gain a deeper understanding of their underlying principles. The general form of the governing equations is:
 
-式中从左到右依次包括瞬态项、对流项、扩散项和源项。这一结构可以通过花香的传播过程生动地理解。金秋时节，一个人站在一棵桂花树旁，他用控制方程描述香气的传播（以 表示花香分子的浓度）。
+$$
+\frac{\partial}{\partial t}(\rho\phi) + \mathbf{\nabla} \cdot (\rho\mathbf{u}\phi) - \mathbf{\nabla} \cdot (\Gamma\mathbf{\nabla}\phi) = S\tag{9-2}
+$$
 
-From left to right, the equation terms represent the transient, convection, diffusion, and source components. This structure can be intuitively conceptualized through the process of fragrance dispersion. In the golden autumn, imagine a person standing near an osmanthus tree, using governing equations to describe the spread of the fragrance (denoted as , representing the concentration of fragrance molecules).
+式中从左到右依次包括瞬态项、对流项、扩散项和源项。这一结构可以通过花香的传播过程生动地理解。金秋时节，一个人站在一棵桂花树旁，他用控制方程描述香气的传播（以 $\phi$ 表示花香分子的浓度）。
+
+From left to right, the equation terms represent the transient, convection, diffusion, and source components. This structure can be intuitively conceptualized through the process of fragrance dispersion. In the golden autumn, imagine a person standing near an osmanthus tree, using governing equations to describe the spread of the fragrance (denoted as $\phi$, representing the concentration of fragrance molecules).
 
 桂花树作为香气的源头，不断向周围释放香气分子，这对应源项。随着时间推移，香气分子沿着浓度梯度从高浓度区域（桂花树附近）向低浓度区域（人的鼻子附近）扩散，逐渐让人隐约闻到花香，这体现了扩散项的作用。当一阵风吹过，香气分子随气流迅速传至鼻前，浓郁的香气瞬间扑面而来，这是对流项的体现。而香气体验的变化过程------从闻不到花香，到隐约闻到，再到浓郁的花香，则通过瞬态项记录鼻子附近香气分子浓度随时间的变化。
 
@@ -138,9 +148,9 @@ The osmanthus tree, as the source of the fragrance, continuously releases fragra
 
 Through the collective effects of these terms, the governing equation provides a comprehensive description of the generation, diffusion, convection, and dynamic changes of fragrance molecules over time, fully reflecting their behavior in both space and time. Furthermore, this equation also serves as a specific formulation of the species conservation for these molecules.
 
-控制方程最终提供的结果是一种以时空为变量的物理量，称为场。例如，以一个房间为研究对象，在房间内任意空间点上，每一时间点都对应一个特定的温度值。将这些空间位置在不同时间点的温度数据汇总，便可得到房间内的温度场，即一组 数据。基于这些数据，可以直观地绘制出任意时间点的温度分布，并随着时间推进，清晰呈现房间内各空间位置温度的动态变化。这便是这个房间的温度场。
+控制方程最终提供的结果是一种以时空为变量的物理量，称为场。例如，以一个房间为研究对象，在房间内任意空间点上，每一时间点都对应一个特定的温度值。将这些空间位置在不同时间点的温度数据汇总，便可得到房间内的温度场，即一组 $(\mathbf{x}, t, T)$ 数据。基于这些数据，可以直观地绘制出任意时间点的温度分布，并随着时间推进，清晰呈现房间内各空间位置温度的动态变化。这便是这个房间的温度场。
 
-The result provided by governing equations is a physical quantity expressed as a function of space and time, known as a field. For example, consider a room as the subject of study. At any spatial point within the room, each point in time corresponds to a specific temperature value. By compiling the temperature data from various spatial positions over different points in time, one can obtain the temperature field of the room, represented as a set of data. Based on these data, the temperature distribution at any given moment can be visually mapped, and as time progresses, the dynamic evolution of temperature across all spatial locations in the room can be clearly depicted. This constitutes the temperature field of the room.
+The result provided by governing equations is a physical quantity expressed as a function of space and time, known as a field. For example, consider a room as the subject of study. At any spatial point within the room, each point in time corresponds to a specific temperature value. By compiling the temperature data from various spatial positions over different points in time, one can obtain the temperature field of the room, represented as a set of $(\mathbf{x}, t, T)$ data. Based on these data, the temperature distribution at any given moment can be visually mapped, and as time progresses, the dynamic evolution of temperature across all spatial locations in the room can be clearly depicted. This constitutes the temperature field of the room.
 
 在研究反应器时，人们通常关注其内部的流场、温度场以及组分浓度场等信息。这些场的信息可以全面反映反应器内部在特定时空条件下的物理和化学行为，从而为反应器的设计与优化提供科学依据，显著简化相关过程。
 
@@ -174,17 +184,29 @@ Among the four terms of the governing equations, the calculation of transient te
 
 In summary, to obtain the flow field distribution within the reactor, the computational domain must be defined as the internal region of the fluidized bed reactor, with the corresponding initial and boundary conditions specified. The solution is then obtained by solving the continuity equation (mass conservation) and the NS equations (momentum conservation):
 
+$$
+\frac{\partial\rho}{\partial t} + \mathbf{\nabla} \cdot \left(\rho\mathbf{u} \right) = 0\tag{9-3}
+$$
+
+$$
+\frac{\partial\left( \rho\mathbf{u} \right)}{\partial t} + \mathbf{\nabla} \cdot \left( \rho\mathbf{u} \otimes \mathbf{u} \right) = - \mathbf{\nabla}p + \mathbf{\nabla} \cdot \overline{\overline{\mathbf{\tau}}} + \rho\mathbf{g}\tag{9-4}
+$$
+
 式（9-3）定义了空间划分中每个网格的质量守恒，描述了网格内流体质量随时间的变化（瞬态项）以及流体流入、流出网格的质量（对流项）。式（9-4）则定义了动量守恒，描述了网格内流体动量随时间的变化（瞬态项）、流入和流出流体引起的动量变化、因周围网格中流速差异和流体黏性对本网格内流体产生的动量变化，以及重力对网格内流体的动量影响。
 
 Equation (9-3) defines the mass conservation for each grid in the spatial division, describing the change in fluid mass within the grid over time (transient term) and the mass of fluid entering or exiting the grid (convection term). Equation (9-4) defines momentum conservation, describing the change in fluid momentum within the grid over time (transient term), the momentum change caused by the fluid entering and exiting the grid, the momentum change within the grid due to velocity differences and fluid viscosity in adjacent grids, and the impact of gravity on the fluid's momentum within the grid.
 
-方程中应力张量，，的表达式展开如下：
+方程中应力张量，$\overline{\overline{\mathbf{\tau}}}$，的表达式展开如下：
 
-The expression for the stress tensor, , in the Equation (9-4) is expanded as follows:
+The expression for the stress tensor, $\overline{\overline{\mathbf{\tau}}}$, in the Equation (9-4) is expanded as follows:
 
-黏度项描述了当前网格中的流体由于相邻网格中不同流动速度造成的摩擦力而产生的动量的变化。在应力张量中， 和 分别代表剪切黏度和体积黏度。剪切黏度引起的动量变化可以类比为一种摩擦力，方向为切向，即平行于流体微元的流动方向。例如，设想两个摞在一起的木块一起向同一方向运动。如果其中一个木块的速度大于另一个木块，由于摩擦力的存在，较慢的木块会受到一个向前的力，而较快的木块则会受到相等大小的反向阻力。体积黏度则反映了流体在压缩或膨胀过程中所产生的黏性效应。可以将其想象为用手指按压一块小果冻，果冻对手指的回弹作用类似于体积黏度对体积变化的阻力。虽然这些类比并不十分严谨，但它们有助于理解动量守恒中黏度的作用。
+$$
+\overline{\overline{\mathbf{\tau}}} = \mu\left( \mathbf{\nabla u} + \mathbf{\nabla}\mathbf{u}^{T} \right) + \left( \lambda - \frac{2}{3}\mu \right)\mathbf{\nabla} \cdot \mathbf{u}\overline{\overline{\mathbf{I}}}\tag{9-5}
+$$
 
-The viscosity term describes the change in momentum of the fluid within the current grid due to the frictional forces caused by different flow velocities across adjacent grids. In the stress tensor, and represent the shear viscosity and bulk viscosity, respectively. The momentum change induced by shear viscosity can be conceptualized as a frictional force oriented tangentially, i.e., parallel to the direction of flow in the fluid element. For example, imagine two stacked wooden blocks moving in the same direction. If one block moves faster than the other, the slower block will experience a forward force due to friction, while the faster block experiences an equal and opposite resistive force. Bulk viscosity, on the other hand, reflects the viscous effects generated when the fluid undergoes compression or expansion. It can be imagined as pressing a finger into a small piece of jelly, where the jelly's resistance to compression is similar to the resistance that bulk viscosity exerts against volume changes. While these analogies are not perfectly accurate, they help in understanding the role of viscosity in momentum conservation.
+黏度项描述了当前网格中的流体由于相邻网格中不同流动速度造成的摩擦力而产生的动量的变化。在应力张量中，$\mu$ 和 $\lambda$ 分别代表剪切黏度和体积黏度。剪切黏度引起的动量变化可以类比为一种摩擦力，方向为切向，即平行于流体微元的流动方向。例如，设想两个摞在一起的木块一起向同一方向运动。如果其中一个木块的速度大于另一个木块，由于摩擦力的存在，较慢的木块会受到一个向前的力，而较快的木块则会受到相等大小的反向阻力。体积黏度则反映了流体在压缩或膨胀过程中所产生的黏性效应。可以将其想象为用手指按压一块小果冻，果冻对手指的回弹作用类似于体积黏度对体积变化的阻力。虽然这些类比并不十分严谨，但它们有助于理解动量守恒中黏度的作用。
+
+The viscosity term describes the change in momentum of the fluid within the current grid due to the frictional forces caused by different flow velocities across adjacent grids. In the stress tensor, $\mu$ and $\lambda$ represent the shear viscosity and bulk viscosity, respectively. The momentum change induced by shear viscosity can be conceptualized as a frictional force oriented tangentially, i.e., parallel to the direction of flow in the fluid element. For example, imagine two stacked wooden blocks moving in the same direction. If one block moves faster than the other, the slower block will experience a forward force due to friction, while the faster block experiences an equal and opposite resistive force. Bulk viscosity, on the other hand, reflects the viscous effects generated when the fluid undergoes compression or expansion. It can be imagined as pressing a finger into a small piece of jelly, where the jelly's resistance to compression is similar to the resistance that bulk viscosity exerts against volume changes. While these analogies are not perfectly accurate, they help in understanding the role of viscosity in momentum conservation.
 
 在计算流体力学中，应力张量通常通过层流模型或不同的湍流模型进行封闭。尽管经过近两百年的发展，如何有效地描述湍流仍然是一个巨大的难题。幸运的是，在工程应用中已有许多简化模型可以针对不同情况加以应用。如果读者对湍流有兴趣，可以参考《Turbulent Flow》一书。
 
@@ -230,11 +252,19 @@ In numerical simulations, the continuous phase is typically modeled and solved u
 
 In contrast to the flow field of the fluid obtained through Eulerian framework modeling, the discrete element method (DEM) is a modeling approach developed under the Lagrangian framework. During the simulation of particle motion, the DEM simultaneously solves for both the translational and rotational motion states of particles. The governing equation describing the translation of particles is given as follows:
 
+$$
+m\frac{d\mathbf{v}_{s}}{dt} = - V\mathbf{\nabla}p + m\mathbf{g}+\mathbf{F}_{gs}+\mathbf{F}_{contact}+\mathbf{F}_{pp}\tag{9-6}
+$$
+
 式（9-6）中，等号左侧表示颗粒的惯性项，即颗粒质量与加速度的乘积；等号右侧则为颗粒所受的所有外力之和。因此，离散元法中用于描述颗粒平移的控制方程本质上体现了牛顿第二定律：
 
 In Equation (9-6), the left side represents the inertial term of the particle, that is, the product of the particle mass and acceleration; the right side represents the sum of all external forces acting on the particle. Therefore, the governing equation used in the DEM to describe particle translation is essentially an expression of Newton's second law:
 
-颗粒所受的外力在式（9-7）中依次为压力梯度力、重力、与流体相的相互作用力、接触力以及非接触力。其中，接触力是颗粒在直接接触或碰撞时产生的作用力；非接触力则是颗粒在未直接接触时可能存在的远程相互作用力，例如静电力、范德华力等。
+$$
+m\mathbf{a} = \mathbf{F}\tag{9-7}
+$$
+
+颗粒所受的外力在式（9-6）中依次为压力梯度力、重力、与流体相的相互作用力、接触力以及非接触力。其中，接触力是颗粒在直接接触或碰撞时产生的作用力；非接触力则是颗粒在未直接接触时可能存在的远程相互作用力，例如静电力、范德华力等。
 
 The external forces acting on the particle in Equation (9-6) are, in order, the pressure gradient force, gravity, the interaction force between the particle and the fluid phase, contact force, and non-contact force. Among these, the contact forces refer to the forces exerted when particles are in direct contact or collide with one another, while non-contact forces are long-range interactions that may exist even when particles are not in direct contact, such as electrostatic forces and van der Waals forces.
 
@@ -242,9 +272,13 @@ The external forces acting on the particle in Equation (9-6) are, in order, the 
 
 The governing equation describing the rotational motion of the particles is as follows:
 
-式中 是由颗粒接触点的切向作用力产生的力矩，它主导颗粒的旋转运动。力矩的大小和方向取决于切向力的强度以及其作用点到颗粒质心的距离。这一力矩直接影响颗粒绕自身质心的角加速度。是颗粒的转动惯量，它与颗粒的质量以及质量分布相关。转动惯量越大，在相同的力矩作用下，颗粒的角加速度就越小，这反映了颗粒对旋转运动的抵抗能力。因此，该控制方程也可以看作是牛顿第二定律在旋转运动中的表达形式。
+$$
+I\frac{d\mathbf{\omega}_{s}}{dt} = \mathbf{T}\tag{9-8}
+$$
 
-where is the torque generated by the tangential forces at the particle contact points, which governs the rotational motion of the particle. The magnitude and direction of the torque depend on the intensity of the tangential force and the distance from the point of application to the center of mass of the particle. This torque directly affects the angular acceleration of the particle around its center of mass. The variable is the moment of inertia, which is related to the mass and mass distribution of the particle. The larger the moment of inertia, the smaller the angular acceleration of the particle under the same torque, reflecting the resistance of the particle to rotational motion. Therefore, this governing equation can also be seen as an expression of Newton's second law for rotational motion.
+式中 $\mathbf{T}$ 是由颗粒接触点的切向作用力产生的力矩，它主导颗粒的旋转运动。力矩的大小和方向取决于切向力的强度以及其作用点到颗粒质心的距离。这一力矩直接影响颗粒绕自身质心的角加速度。$I$ 是颗粒的转动惯量，它与颗粒的质量以及质量分布相关。转动惯量越大，在相同的力矩作用下，颗粒的角加速度就越小，这反映了颗粒对旋转运动的抵抗能力。因此，该控制方程也可以看作是牛顿第二定律在旋转运动中的表达形式。
+
+where $\mathbf{T}$ is the torque generated by the tangential forces at the particle contact points, which governs the rotational motion of the particle. The magnitude and direction of the torque depend on the intensity of the tangential force and the distance from the point of application to the center of mass of the particle. This torque directly affects the angular acceleration of the particle around its center of mass. The variable $I$ is the moment of inertia, which is related to the mass and mass distribution of the particle. The larger the moment of inertia, the smaller the angular acceleration of the particle under the same torque, reflecting the resistance of the particle to rotational motion. Therefore, this governing equation can also be seen as an expression of Newton's second law for rotational motion.
 
 ### 拉格朗日追踪
 
@@ -274,9 +308,13 @@ In the real world, collisions between objects do not occur instantaneously but r
 
 The mathematical expression of the soft-sphere model is as follows:
 
-式中表示碰撞过程中颗粒之间的几何重叠长度，即两个颗粒接触时的相互侵入距离。变量和分别为弹簧系数和阻尼系数，它们是弹簧-阻尼器模型的关键参数，用于描述颗粒在接触和分离过程中的弹性恢复力和能量耗散作用。则表示颗粒间的相对碰撞速度，即两个颗粒在当前瞬时速度的差值。碰撞的示意图见图9-6。
+$$
+\mathbf{F} = k\delta - \gamma(\mathbf{u}_{i} - \mathbf{u}_{j})\tag{9-9}
+$$
 
-where represents the geometric overlap length between particles during a collision, i.e., the mutual penetration distance when two particles come into contact. The variables and are the spring constant and damping coefficient, respectively, which are key parameters of the spring-dashpot model used to describe the elastic recovery force and energy dissipation during the contact and separation of particles. The expression represents the relative collision velocity between particles, i.e., the difference between the instantaneous velocities of two particles at the current moment. A schematic of the collision is shown in Figure 9-6.
+式中 $\delta$ 表示碰撞过程中颗粒之间的几何重叠长度，即两个颗粒接触时的相互侵入距离。变量 $k$ 和 $\gamma$ 分别为弹簧系数和阻尼系数，它们是弹簧-阻尼器模型的关键参数，用于描述颗粒在接触和分离过程中的弹性恢复力和能量耗散作用。$(\mathbf{u}_{i} - \mathbf{u}_{j})$ 则表示颗粒间的相对碰撞速度，即两个颗粒在当前瞬时速度的差值。碰撞的示意图见图9-6。
+
+where $\delta$ represents the geometric overlap length between particles during a collision, i.e., the mutual penetration distance when two particles come into contact. The variables $k$ and $\gamma$ are the spring constant and damping coefficient, respectively, which are key parameters of the spring-dashpot model used to describe the elastic recovery force and energy dissipation during the contact and separation of particles. The expression $(\mathbf{u}_{i} - \mathbf{u}_{j})$ represents the relative collision velocity between particles, i.e., the difference between the instantaneous velocities of two particles at the current moment. A schematic of the collision is shown in Figure 9-6.
 
 从表达式可以看出，颗粒间的几何重叠距离越大，弹性恢复力就越强，从而导致碰撞后颗粒反弹的过程更加剧烈。同时，碰撞速度越高，阻尼系数产生的能量耗散越显著，颗粒间的阻力作用也会更大。
 
@@ -322,9 +360,21 @@ From a modeling perspective, it might seem that simply duplicating the mass cons
 
 First, the analysis begin with the mass conservation equation. In the TFM, the continuity equation describing mass conservation is expressed as follows:
 
-其中， 和 分别表示当前网格中的流体体积分数和颗粒体积分数，在流化床中通常称为空隙率和固含率。类似于单相的连续性方程，式（9-10）及（9-11）中的第一项描述了当前网格内流体质量随时间的变化，第二项表示由于流体进出网格所导致的质量变化。在双流体模型中，由于颗粒相被视为一种流体，因此两相的方程形式完全一致。
+$$
+\partial_{t}\left( \varepsilon_{g}\rho_{g} \right) + \mathbf{\nabla} \cdot \left( \varepsilon_{g}\rho_{g}\mathbf{u}_{g} \right) = 0\tag{9-10}
+$$
 
-where and represent the fluid volume fraction and particle volume fraction in the current cell, respectively, commonly referred to as voidage and solids holdup in fluidized beds. Similar to the one-phase continuity equation, the first term describes the change in fluid mass within the cell over time, while the second term represents the mass changes caused by fluid entering and leaving the cell. In the TFM, since the particle phase is treated as a fluid, the equations for the two phases share the same form.
+$$
+\partial_{t}\left( \varepsilon_{s}\rho_{s} \right) + \mathbf{\nabla} \cdot \left( \varepsilon_{s}\rho_{s}\mathbf{u}_{s} \right) = 0\tag{9-11}
+$$
+
+$$
+\varepsilon_{g} + \varepsilon_{s} = 1\tag{9-12}
+$$
+
+其中，$\varepsilon_{g}$ 和 $\varepsilon_{s}$ 分别表示当前网格中的流体体积分数和颗粒体积分数，在流化床中通常称为空隙率和固含率。类似于单相的连续性方程，式（9-10）及（9-11）中的第一项描述了当前网格内流体质量随时间的变化，第二项表示由于流体进出网格所导致的质量变化。在双流体模型中，由于颗粒相被视为一种流体，因此两相的方程形式完全一致。
+
+where $\varepsilon_{g}$ and $\varepsilon_{s}$ represent the fluid volume fraction and particle volume fraction in the current cell, respectively, commonly referred to as voidage and solids holdup in fluidized beds. Similar to the one-phase continuity equation, the first term describes the change in fluid mass within the cell over time, while the second term represents the mass changes caused by fluid entering and leaving the cell. In the TFM, since the particle phase is treated as a fluid, the equations for the two phases share the same form.
 
 由于研究体系中存在两个流体相，方程中特别引入体积分数，以描述两相的空间分布并确保质量守恒。尽管连续性方程本身不需要额外的参数设定，但在实际求解过程中，由于多相流系统的复杂性，方程的数值收敛性常常成为一个难点。双流体模型的核心在于动量方程，其分别描述了流体相和颗粒相的运动。
 
@@ -334,9 +384,21 @@ Since the system being studied contains two fluid phases, volume fractions are s
 
 The momentum equations for the fluid phase and particle phase are expressed as follows:
 
-动量方程的物理意义从左到右可以分为五个部分：瞬态项、对流项、扩散项（包括压力项和黏性项）、重力项以及相间交换项。前四部分与单相流体动量方程类似，只是专门引入了体积分数以适应双相的描述。由于模拟系统包含两个相，且两相间相互作用复杂，双流体模型特别引入了相间交换项，以表征流化床特有的流动结构。相间交换项由相间交换系数 和滑移速度 组成。滑移速度反映了两相间的相对运动速度，其大小直接决定了两相的相互作用强度。显然，滑移速度越大，两相的动量交换越强。这一部分内容将在后续讨论流体与颗粒相互作用时详细展开。
+$$
+\partial_{t}\left( \varepsilon_{g}\rho_{g}\mathbf{u}_{g} \right) + \mathbf{\nabla} \cdot \left( \varepsilon_{\mathbf{g}}\rho_{\mathbf{g}}\mathbf{u}_{g} \otimes \mathbf{u}_{g} \right) = - \varepsilon_{g}\mathbf{\nabla}p + \mathbf{\nabla} \cdot {\overline{\overline{\mathbf{\tau}}}}_{g} + \varepsilon_{g}\rho_{g}\mathbf{g} + K_{sg}\left( \mathbf{u}_{s} - \mathbf{u}_{g} \right)\tag{9-13}
+$$
 
-The physical significance of the momentum equation can be divided into five components from left to right: the transient term, convection term, diffusion term (including pressure and viscous terms), gravity term, and interphase exchange term. The first four components are similar to those in single-phase fluid momentum equations, but volume fractions are specifically introduced to account for the two-phase description. Since the simulated system includes two phases with complex interactions, the TFM introduces the interphase exchange term to represent the unique flow structures in fluidized beds. The interphase exchange term consists of the interphase exchange coefficient and the slip velocity . The slip velocity reflects the relative motion between the two phases, and its magnitude directly determines the strength of the interaction between them. Evidently, the larger the slip velocity, the stronger the momentum exchange between the phases. This topic will be discussed in detail in the subsequent section on fluid-particle interactions.
+$$
+\partial_{t}\left( \varepsilon_{s}\rho_{s}\mathbf{u}_{s} \right) + \mathbf{\nabla} \cdot \left( \varepsilon_{s}\rho_{s}\mathbf{u}_{s} \otimes \mathbf{u}_{s} \right) = - \varepsilon_{s}\mathbf{\nabla}p + \mathbf{\nabla} \cdot {\overline{\overline{\mathbf{\tau}}}}_{s} - \mathbf{\nabla}p_{s} + \varepsilon_{s}\rho_{s}\mathbf{g} + K_{sg}\left( \mathbf{u}_{g} - \mathbf{u}_{s} \right)\tag{9-14}
+$$
+
+$$
+{\overline{\overline{\mathbf{\tau}}}}_{s} = \varepsilon_{s}\mu_{s}\left( \mathbf{\nabla}\mathbf{u}_{s} + \mathbf{\nabla}\mathbf{u}_{s}^{T} \right) + \varepsilon_{s}\left( \lambda_{s} - \frac{2}{3}\mu_{s} \right)\mathbf{\nabla} \cdot \mathbf{u}_{s}\overline{\overline{\mathbf{I}}}\tag{9-15}
+$$
+
+动量方程的物理意义从左到右可以分为五个部分：瞬态项、对流项、扩散项（包括压力项和黏性项）、重力项以及相间交换项。前四部分与单相流体动量方程类似，只是专门引入了体积分数以适应双相的描述。由于模拟系统包含两个相，且两相间相互作用复杂，双流体模型特别引入了相间交换项，以表征流化床特有的流动结构。相间交换项由相间交换系数 $K_{sg}$ 和滑移速度 $u_{slip} = \mathbf{u}_{s} - \mathbf{u}_{g}$ 组成。滑移速度反映了两相间的相对运动速度，其大小直接决定了两相的相互作用强度。显然，滑移速度越大，两相的动量交换越强。这一部分内容将在后续讨论流体与颗粒相互作用时详细展开。
+
+The physical significance of the momentum equation can be divided into five components from left to right: the transient term, convection term, diffusion term (including pressure and viscous terms), gravity term, and interphase exchange term. The first four components are similar to those in single-phase fluid momentum equations, but volume fractions are specifically introduced to account for the two-phase description. Since the simulated system includes two phases with complex interactions, the TFM introduces the interphase exchange term to represent the unique flow structures in fluidized beds. The interphase exchange term consists of the interphase exchange coefficient $K_{sg}$ and the slip velocity $u_{slip} = \mathbf{u}_{s} - \mathbf{u}_{g}$. The slip velocity reflects the relative motion between the two phases, and its magnitude directly determines the strength of the interaction between them. Evidently, the larger the slip velocity, the stronger the momentum exchange between the phases. This topic will be discussed in detail in the subsequent section on fluid-particle interactions.
 
 在双流体模型中，颗粒相被视为流体，因此其动量方程的形式与流体相保持一致。正如前文提到的，在流态化过程中，颗粒的行为与流体相似，展现出许多流体的典型特性，这为将颗粒视为"流体"提供了理论基础。然而，尽管颗粒在某些方面类似于流体，它们本质上并非流体，尤其是在流动过程中，颗粒缺乏一些典型的流体性质，例如连续的压力场和黏度特性。
 
@@ -370,9 +432,13 @@ In the kinetic theory of gases, the macroscopic properties of a gas (such as tem
 
 The kinetic theory of gases also points out that the higher the temperature, the more intense the molecular thermal motion and the faster the random motion of molecules. Temperature, as a macroscopic measure of the intensity of random molecular motion in a fluid, affects not only the pressure of the fluid but also its viscosity. Drawing on this theory, researchers developed the KTGF and introduced the concept of "granular temperature" as a quasi-physical quantity to measure the intensity of random particle motion. Granular temperature serves as a key metric for deriving expressions for the pressure, viscosity, and kinetic energy variation of the particle phase, providing a critical basis for the macroscopic description of granular flows. The definition of granular temperature is similar to that of gas temperature in the Kinetic Theory of Gases:
 
-式中， 表示颗粒相对于其平均速度的波动分量，用以反映颗粒的随机运动速度。颗粒温度可以通过求解颗粒温度输运方程获得。基于颗粒温度，可以直接计算颗粒相的压力和应力，从而封闭颗粒相的动量守恒方程。
+$$
+\Theta_{s} = \frac{1}{3}\left\langle v_{s\tau}' \cdot v_{s\tau}' \right\rangle\tag{9-16}
+$$
 
-where, represents the fluctuation component of particle velocity relative to its mean value, which reflects the random motion of particles. The granular temperature can be obtained by solving the granular-temperature transport equation. Based on the granular temperature, the pressure and stress of the particle phase can be directly calculated, thereby closing the momentum conservation equation for the particle phase.
+式中，$v_{s\tau}'$ 表示颗粒相对于其平均速度的波动分量，用以反映颗粒的随机运动速度。颗粒温度可以通过求解颗粒温度输运方程获得。基于颗粒温度，可以直接计算颗粒相的压力和应力，从而封闭颗粒相的动量守恒方程。
+
+where, $v_{s\tau}'$ represents the fluctuation component of particle velocity relative to its mean value, which reflects the random motion of particles. The granular temperature can be obtained by solving the granular-temperature transport equation. Based on the granular temperature, the pressure and stress of the particle phase can be directly calculated, thereby closing the momentum conservation equation for the particle phase.
 
 连续性方程与动量方程共同构成了描述流体和颗粒流动的基本框架。在给定适当的初始条件和边界条件后，求解这两组方程便可得到计算域内流体相和颗粒相的流场。换句话说，通过流场的求解，可以获得任意时刻、任意位置处系统内的压力、流体和颗粒的速度向量以及局部的固含率。这一过程正是流态化模拟的核心目标------为深入研究颗粒流动特性及其在工业应用中的行为提供定量化的理论依据。
 
@@ -474,9 +540,9 @@ The previous sections of this chapter focused on two methods that can be used to
 
 ## 9.4.1 Micro-Scale Model
 
-当缩小控制体积的尺寸至远小于单个颗粒时（小于1/10 ），可以采用直接数值模拟（DNS）结合沉浸边界法（IBM），直接解析流场中的湍流以及颗粒表面的流场与相互作用。也可利用格子玻尔兹曼方法（LBM），基于流体的统计物理特性，模拟其宏观行为。对于颗粒相，可以将颗粒轮廓直接作为计算域的边界，或采用离散元方法（DEM）进行处理。
+当缩小控制体积的尺寸至远小于单个颗粒时（小于1/10 $d_{p}$），可以采用直接数值模拟（DNS）结合沉浸边界法（IBM），直接解析流场中的湍流以及颗粒表面的流场与相互作用。也可利用格子玻尔兹曼方法（LBM），基于流体的统计物理特性，模拟其宏观行为。对于颗粒相，可以将颗粒轮廓直接作为计算域的边界，或采用离散元方法（DEM）进行处理。
 
-When the size of the control volume is reduced to far below that of a single particle (less than 1/10 ), direct numerical simulation (DNS) combined with the immersed boundary method (IBM) can be used to directly resolve the turbulence in the flow field, as well as the flow around particle surfaces and their interactions. The lattice Boltzmann method (LBM) can also be utilized to simulate the behavior of the fluid based on its statistical physical properties. For the particle phase, the particle contours can be directly treated as the boundary of the computational domain or resolved using the DEM.
+When the size of the control volume is reduced to far below that of a single particle (less than 1/10 $d_{p}$), direct numerical simulation (DNS) combined with the immersed boundary method (IBM) can be used to directly resolve the turbulence in the flow field, as well as the flow around particle surfaces and their interactions. The lattice Boltzmann method (LBM) can also be utilized to simulate the behavior of the fluid based on its statistical physical properties. For the particle phase, the particle contours can be directly treated as the boundary of the computational domain or resolved using the DEM.
 
 在这套方法框架下，所有的流动与相互作用均通过数值方法精确解析，无需进行平均处理，也不依赖任何经验公式进行封闭。然而，由于计算量极为庞大，这类方法通常仅适用于模拟极小区域及少量颗粒（数量从几个到十几个）。这种微观尺度的模拟非常适合研究颗粒-流体间的相互作用机理及传递过程，从而为开发微观尺度的封闭模型提供基础。例如，Hill和Koch使用LBM模拟了流体穿过球体阵列时，流速与空隙率等因素对流动的影响，并基于此开发了可以用于TFM和CFD-DEM 模拟方法的曳力封闭模型。
 

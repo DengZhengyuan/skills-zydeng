@@ -1,0 +1,252 @@
+{
+  "layout": "chinese-primary-v1",
+  "status": "active",
+  "documents": {
+    "6870c8acd23fb65a": {
+      "1": {
+        "width_mm": 90,
+        "columns": 1,
+        "reason": "Tall two-panel flow visualization; inspect velocity and distance labels at print size."
+      },
+      "2": {
+        "width_mm": 90,
+        "columns": 1,
+        "reason": "Single axes with a short legend."
+      },
+      "3": {
+        "width_mm": 105,
+        "columns": 1,
+        "reason": "Single axes with several legend entries and mathematical labels."
+      },
+      "4": {
+        "width_mm": 105,
+        "columns": 1,
+        "reason": "Logarithmic axes and dense mathematical legend."
+      },
+      "5": {
+        "width_mm": 90,
+        "columns": 1,
+        "reason": "Original two-panel pressure and shear-stress figure, preserved as one image."
+      }
+    },
+    "2ce9181ab68332e7": {
+      "1": {
+        "width_mm": 164,
+        "columns": 1,
+        "reason": "Complete apparatus and geometry diagram with original panel layout."
+      },
+      "2": {
+        "width_mm": 164,
+        "columns": 1,
+        "reason": "Wide four-step image analysis workflow."
+      },
+      "3": {
+        "width_mm": 120,
+        "columns": 1,
+        "reason": "Dense matrix of drum cross-sections."
+      },
+      "4": {
+        "width_mm": 164,
+        "columns": 2,
+        "reason": "Original images contain (a) and (b). Restore side-by-side panels and suppress duplicate detached OCR label (b).",
+        "embedded_panel_labels": [
+          2
+        ]
+      },
+      "5": {
+        "width_mm": 164,
+        "columns": 2,
+        "reason": "Restore original side-by-side drum-width comparison."
+      },
+      "6": {
+        "width_mm": 164,
+        "columns": 1,
+        "reason": "Existing combined panel image; preserve layout and small legend."
+      },
+      "7": {
+        "width_mm": 164,
+        "columns": 2,
+        "reason": "Restore four related histogram panels in a 2 by 2 layout."
+      },
+      "8": {
+        "width_mm": 164,
+        "columns": 2,
+        "reason": "Five related histogram panels in label order, final panel centred."
+      },
+      "9": {
+        "width_mm": 164,
+        "columns": 2,
+        "reason": "Restore paired scaling plots side by side."
+      },
+      "10": {
+        "width_mm": 164,
+        "columns": 1,
+        "reason": "Combined geometric and force diagram with compact labels."
+      },
+      "11": {
+        "width_mm": 120,
+        "columns": 1,
+        "reason": "Dense data and legend; use intermediate width."
+      }
+    },
+    "99d595a8a1c32d94": {
+      "1": {
+        "width_mm": 110,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 3; axes, legend and panel labels retained; print-size review required."
+      },
+      "2": {
+        "width_mm": 110,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 3; axes, legend and panel labels retained; print-size review required."
+      },
+      "3": {
+        "width_mm": 110,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 3; axes, legend and panel labels retained; print-size review required."
+      },
+      "4": {
+        "width_mm": 105,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 4; axes, legend and panel labels retained; print-size review required."
+      },
+      "5": {
+        "width_mm": 105,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 5; axes, legend and panel labels retained; print-size review required."
+      },
+      "6": {
+        "width_mm": 120,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 5; axes, legend and panel labels retained; print-size review required."
+      },
+      "7": {
+        "width_mm": 110,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 6; axes, legend and panel labels retained; print-size review required."
+      },
+      "8": {
+        "width_mm": 164,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 6; axes, legend and panel labels retained; print-size review required."
+      },
+      "9": {
+        "width_mm": 164,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 7; axes, legend and panel labels retained; print-size review required."
+      },
+      "10": {
+        "width_mm": 100,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 8; axes, legend and panel labels retained; print-size review required."
+      },
+      "11": {
+        "width_mm": 90,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 8; axes, legend and panel labels retained; print-size review required."
+      },
+      "12": {
+        "width_mm": 145,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 9; axes, legend and panel labels retained; print-size review required."
+      },
+      "A1": {
+        "width_mm": 100,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 12; axes, legend and panel labels retained; print-size review required."
+      },
+      "A2": {
+        "width_mm": 110,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 12; axes, legend and panel labels retained; print-size review required."
+      }
+    },
+    "4bd901149ee31c89": {
+      "1": {
+        "width_mm": 164,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 4; axes, legend and panel labels retained; print-size review required."
+      },
+      "2": {
+        "width_mm": 164,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 5; axes, legend and panel labels retained; print-size review required."
+      },
+      "3": {
+        "width_mm": 164,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 5; axes, legend and panel labels retained; print-size review required."
+      },
+      "4": {
+        "width_mm": 115,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 6; axes, legend and panel labels retained; print-size review required."
+      },
+      "5": {
+        "width_mm": 115,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 6; axes, legend and panel labels retained; print-size review required."
+      },
+      "6": {
+        "width_mm": 115,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 6; axes, legend and panel labels retained; print-size review required."
+      },
+      "7": {
+        "width_mm": 145,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 7; axes, legend and panel labels retained; print-size review required."
+      },
+      "8": {
+        "width_mm": 164,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 8; axes, legend and panel labels retained; print-size review required."
+      },
+      "9": {
+        "width_mm": 150,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 8; axes, legend and panel labels retained; print-size review required."
+      },
+      "10": {
+        "width_mm": 150,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 9; axes, legend and panel labels retained; print-size review required."
+      }
+    },
+    "1d7ed53755778c8d": {
+      "1": {
+        "width_mm": 120,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 4; axes, legend and panel labels retained; print-size review required."
+      },
+      "2": {
+        "width_mm": 105,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 9; axes, legend and panel labels retained; print-size review required."
+      },
+      "3": {
+        "width_mm": 110,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 9; axes, legend and panel labels retained; print-size review required."
+      },
+      "4": {
+        "width_mm": 105,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 10; axes, legend and panel labels retained; print-size review required."
+      }
+    },
+    "b56284064f3fd218": {
+      "1": {
+        "width_mm": 130,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 6; axes, legend and panel labels retained; print-size review required."
+      },
+      "2": {
+        "width_mm": 130,
+        "columns": 1,
+        "reason": "Complete original PDF figure group restored from physical page 15; axes, legend and panel labels retained; print-size review required."
+      }
+    }
+  },
+  "confirmed_on": "2026-11-07"
+}

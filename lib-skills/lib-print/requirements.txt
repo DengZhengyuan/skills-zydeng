@@ -1,0 +1,5 @@
+PyYAML>=6
+lxml>=5
+pypdf>=5
+Pillow>=10
+markdown-it-py>=3

@@ -2,6 +2,7 @@
 """Read local Codex history without resuming chats or running historical commands."""
 import argparse
 import base64
+from contextlib import closing
 import datetime as dt
 import hashlib
 import json
@@ -31,23 +32,36 @@ def metadata(path):
     raise ValueError('Missing session_meta')
 
 
-def discover(home):
-    home = home.resolve()
-    jobs, errors, files = {}, [], {}
+def database_jobs(home, only_id=None):
+    jobs, errors = {}, []
     for db in sorted(home.glob('state_*.sqlite')):
         try:
-            conn = sqlite3.connect(db.as_uri() + '?mode=ro', uri=True)
-            conn.execute('PRAGMA query_only=ON')
-            cols = {r[1] for r in conn.execute('PRAGMA table_info(threads)')}
-            wanted = [c for c in ('id', 'rollout_path', 'title', 'name', 'cwd', 'project_id', 'source',
-                                 'thread_source', 'originator', 'archived', 'history_mode') if c in cols]
-            for row in conn.execute('SELECT ' + ','.join(wanted) + ' FROM threads'):
-                j = dict(zip(wanted, row))
-                if j.get('id'):
-                    jobs[j['id']] = j
-            conn.close()
+            with closing(sqlite3.connect(db.as_uri() + '?mode=ro', uri=True)) as conn:
+                conn.execute('PRAGMA query_only=ON')
+                cols = {r[1] for r in conn.execute('PRAGMA table_info(threads)')}
+                wanted = [c for c in ('id', 'rollout_path', 'title', 'name', 'cwd', 'project_id', 'source',
+                                     'thread_source', 'originator', 'archived', 'history_mode') if c in cols]
+                query = 'SELECT ' + ','.join(wanted) + ' FROM threads'
+                if only_id is not None:
+                    query += ' WHERE id = ?'
+                for row in conn.execute(query, (only_id,) if only_id is not None else ()):
+                    j = dict(zip(wanted, row))
+                    if j.get('id'):
+                        jobs[j['id']] = j
         except (sqlite3.Error, OSError) as e:
             errors.append({'source': str(db), 'error': str(e)})
+    return jobs, errors
+
+
+def is_child(job):
+    return ('subagent' in str(job.get('source')).lower() or
+            job.get('thread_source') in ('subagent', 'subAgent', 'sub_agent', 'guardian_review'))
+
+
+def discover(home):
+    home = home.resolve()
+    jobs, errors = database_jobs(home)
+    files = {}
     for folder in ('sessions', 'archived_sessions'):
         for path in sorted((home / folder).rglob('rollout-*.jsonl')):
             try:
@@ -74,8 +88,7 @@ def discover(home):
             j['rollout_path'] = None
             j['fingerprint'] = None
         source = j.get('source') or 'unknown'
-        is_child = ('subagent' in str(source).lower() or j.get('thread_source') in ('subagent', 'subAgent', 'sub_agent', 'guardian_review'))
-        if is_child:
+        if is_child(j):
             j.update(status='skipped', note='子代理记录由主对话成果承接，不单独补录')
         elif source not in ROOT_SOURCES:
             j.update(status='failed', note='无法识别来源类型，未把它当作已读完的主对话')
@@ -238,11 +251,49 @@ def page(root, thread_id, cursor=None, max_chars=18000):
                 'warnings': job['warnings'], 'read_complete': job['read_complete']}
 
 
+def current_job(home, thread_id):
+    """Resolve one explicit local thread. Only inventory may enumerate other sessions' metadata."""
+    if not isinstance(thread_id, str) or not re.fullmatch(r'[A-Za-z0-9_.:-]+', thread_id):
+        raise ValueError('A valid current thread ID is required')
+    home = home.resolve()
+    jobs, errors = database_jobs(home, only_id=thread_id)
+    row = jobs.get(thread_id, {})
+    roots = [home / name for name in ('sessions', 'archived_sessions')]
+
+    def candidates():
+        if row.get('rollout_path'):
+            yield Path(row['rollout_path'])
+        # No database entry or stale path after archiving. Match filenames, never parse the full history.
+        matches = [p for folder in roots for p in folder.rglob('rollout-*' + thread_id + '.jsonl')
+                   if p.name == 'rollout-' + thread_id + '.jsonl' or p.name.endswith('-' + thread_id + '.jsonl')]
+        yield from sorted(matches, key=lambda p: p.stat().st_mtime_ns, reverse=True)
+
+    checked = set()
+    for path in candidates():
+        path = path.resolve()
+        if path in checked or not any(root in path.parents for root in roots) or not path.is_file():
+            continue
+        checked.add(path)
+        try:
+            meta = metadata(path)
+        except (OSError, ValueError) as exc:
+            errors.append({'source': str(path), 'error': str(exc)})
+            continue
+        if (meta.get('id') or meta.get('session_id')) != thread_id:
+            continue
+        if is_child(row) or is_child(meta):
+            raise ValueError('Subagent work belongs in the parent thread')
+        job = {**meta, **{k: v for k, v in row.items() if v}}
+        if job.get('source') not in ROOT_SOURCES or job.get('source') == 'unknown':
+            raise ValueError('Cannot confirm a local Codex/Work session source')
+        job['rollout_path'] = str(path)
+        job['title'] = row.get('name') or row.get('title') or '本机任务 ' + thread_id[:12]
+        return job, errors
+    raise ValueError('Current local thread source is unavailable; confirm this ID with the host')
+
+
 def context(home, thread_id):
-    jobs, errors = discover(home)
-    job = jobs.get(thread_id)
-    if not job or not job.get('rollout_path'):
-        raise ValueError('Current local thread source is unavailable')
+    job, errors = current_job(home, thread_id)
     turn = None
     with open(job['rollout_path'], encoding='utf-8') as f:
         for line in f:
@@ -340,14 +391,12 @@ def main():
                     if args.status == 'written':
                         if not j.get('read_complete') or not args.entry_id or j.get('warnings'):
                             raise ValueError('Successful backfill requires complete reading, saved entry ids, and no missing-source warnings')
-                        from ai_log import START
+                        from ai_log import record_sources
                         receipts = {}
                         for log in root.glob('*.md'):
                             text = log.read_text()
-                            for match in START.finditer(text):
-                                meta = json.loads(match.group(1))
-                                if '<!-- /purple-ai-log: ' + meta['id'] + ' -->' in text[match.end():]:
-                                    receipts[meta['id']] = meta
+                            for meta in record_sources(text):
+                                receipts[meta['id']] = meta
                         if not all(e in receipts and receipts[e].get('thread_id') == args.thread for e in args.entry_id):
                             raise ValueError('Backfill receipt is missing, incomplete, or belongs to another thread')
                     elif args.status == 'skipped' and not j.get('read_complete'):

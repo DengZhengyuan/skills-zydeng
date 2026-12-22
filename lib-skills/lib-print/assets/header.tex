@@ -1,0 +1,52 @@
+\usepackage{graphicx}
+\usepackage{needspace}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xurl}
+\usepackage{etoolbox}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{multicol}
+\usepackage{placeins}
+\setlength{\columnsep}{6mm}
+\raggedcolumns
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.70}
+\setlength{\emergencystretch}{3em}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\setlength{\footskip}{27pt}
+\renewcommand{\arraystretch}{1.25}
+\AtBeginDocument{\fontsize{11.5}{19}\selectfont}
+\AtBeginEnvironment{longtable}{\fontsize{9}{13}\selectfont}
+\titleformat{\section}{\fontsize{16}{23}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\fontsize{12.3}{19}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsubsection}{\fontsize{11.5}{19}\selectfont\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{9pt}
+\titlespacing*{\subsection}{0pt}{10pt}{7pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\raggedbottom
+\setmathfont[version=bold,FakeBold=2]{latinmodern-math.otf}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{8.5}{11}\selectfont LibVault · 打印精读版}
+\fancyhead[R]{\fontsize{8.5}{11}\selectfont 中英对照 / 中文阅读}
+\fancyfoot[C]{\fontsize{9}{12}\selectfont\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+\makeatletter
+\renewcommand{\maketitle}{\begingroup\raggedright\fontsize{19}{26}\selectfont\bfseries\@title\par\endgroup\vspace{10pt}}
+\makeatother

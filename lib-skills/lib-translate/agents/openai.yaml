@@ -1,4 +1,4 @@
 interface:
-  display_name: "LibVault 双语正文"
-  short_description: "为 LibVault paper 逐段插入中文译文"
-  default_prompt: "使用 $lib-translate 为这篇已入库 paper 的主 Markdown 逐段插入中文译文，并保留英文、公式、表格、图片和 references。"
+  display_name: "LibVault 精读翻译"
+  short_description: "试译库内片段，或按当前库规则补齐论文及指定章节的精读译文"
+  default_prompt: "使用 $lib-translate 按我指定的范围整理精读译文，复用已有翻译并核验图表公式。仅在要求更新库内正文时写回。"

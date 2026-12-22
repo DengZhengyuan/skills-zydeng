@@ -16,7 +16,7 @@ description: 将 Purple Sys / Obsidian 笔记导出为 Word DOCX，或把 DOCX �
 
 优先使用 `pandoc` 做格式转换；涉及 DOCX 读取、检查或版式敏感处理时，读取当前 skills 列表中的 `documents:documents`（Documents）skill，不依赖旧的 `$doc` 名称或插件版本路径。
 
-导出脚本需要 Pandoc；导入脚本还需要 `PyYAML`、`markdown-it-py`，文本降级提取需要 `python-docx`。先检查当前可用的 Python 环境；确实缺包时使用任务环境安装，不写死解释器路径。`python` 示例均指已确认依赖齐全的解释器。
+导出脚本使用支持 `wikilinks_title_after_pipe` 的 Pandoc，遇到可能的 YAML 头时还需要 `PyYAML`。导入脚本使用 `PyYAML`、`markdown-it-py` 和 Pandoc，降级提取需要 `python-docx`。先检查当前可用的 Python 环境，确实缺包时使用任务环境安装。`python` 示例均指已确认依赖齐全的解释器。
 
 ## 固定边界
 
@@ -25,7 +25,7 @@ description: 将 Purple Sys / Obsidian 笔记导出为 Word DOCX，或把 DOCX �
 - 导出时沿用用户提供或已确认的路径和模板；没有模板偏好时采用下述默认值。最终交付真实 DOCX。
 - 读取 Purple Sys 时，把 vault 里的 `SYSTEM-CONVENTIONS.md` 与相关 `99 Template/Material/` 模板视为当前契约。
 - `03 Material/` 是知识输入与中间产物区；只有用户明确要求时才回填 daily 或其他 log。
-- 脚本默认拒绝覆盖已有 DOCX、Material note 或附件；只有用户明确要求覆盖时才使用 `--force`。
+- 各写入目标分别核对授权。导出时 `--force` 只覆盖指定的 DOCX，导入时只覆盖指定的 Material 笔记。保留原件用 `--attach-original`，另有明确授权替换同名不同内容的附件时才加 `--force-attachment`。嵌入媒体随获准导入的正文按内容分开保存，不覆盖其他内容。
 - 不使用写死的 Purple Sys 路径。优先从当前 Obsidian 上下文解析 vault；无法确认时要求调用方显式传入 `--vault`。
 
 ## 工具优先级
@@ -52,14 +52,14 @@ description: 将 Purple Sys / Obsidian 笔记导出为 Word DOCX，或把 DOCX �
 
 1. 读取源 Markdown，确认标题和主要章节。
 2. 轻量预处理 Obsidian Markdown：
-   - 删除 YAML frontmatter。
+   - 仅去除文件开头可确认为非空 YAML 映射的元数据。普通分隔线之间的正文、代码块、行内代码保留。
    - `[[page]]` -> `page`，`[[page|alias]]` -> `alias`。
    - `![[file]]` -> `[attachment: file]`。
-   - callout 标记展平为普通引用/文本。
+   - callout 标记展平为普通引用。以上转换只作用于正文中的相应语法，代码示例中的原始语法不改。
 3. 分别解析每个来源的 Markdown 图片（含空格、URL 编码和 reference-style 链接），在合并前绑定到各自来源路径；缺图时报告并停止生成不完整成品。
 4. 在系统临时目录生成合并后的 Pandoc JSON 和临时 DOCX；用 `--reference-doc` 应用模板，用户选择不用模板时不传该参数。
 5. 验证：
-   - 最低限度：`pandoc -t plain --standalone <docx>` 能读回标题和关键章节，并检查包内媒体。
+   - 用 `pandoc -t plain --standalone <docx>` 读回。脚本对照解析后的正文检查标题、章节文字、数字出现次数及图片嵌入关系。另对照原始笔记核查开头和结尾、量值及单位、公式、章节顺序和图片归属。脚本检查不能代替逐项核对。
    - 若版式重要：按当前 Documents skill 渲染并检查页面。
 6. 验证通过后复制到用户确认的最终路径。
 
@@ -99,7 +99,7 @@ python scripts/export_md_to_docx.py \
    - 中文正文中的英文直引号改成中文引号，清理 `\"...\"` 这类 Word 转换转义。
    - Word 粗体章节标题改成 Markdown heading，例如 `**一、提案背景**` -> `## 一、提案背景`。
    - 中文小节标题改成 Markdown heading，例如 `（一）提案背景` -> `### （一）提案背景`。
-   - 中文编号列表改成标准 Markdown ordered list，例如 `1、...` / `1．...` -> `1. ...`。
+   - 中文编号列表改成标准 Markdown ordered list，例如 `1、低速` → `1. 低速`。数字之间的全角点保留，例如行首的 `0．15 m/s`。
    - 列表条目下的 tab 缩进改成稳定空格缩进，避免 Obsidian 渲染不一致。
    - 如果正文开头重复了 Material H1 标题，删除重复标题，避免一个 note 里出现两个主标题。
 5. 生成 Purple Sys Material frontmatter：
@@ -124,12 +124,12 @@ python scripts/import_docx_to_material.py \
   --vault "/path/to/current/Purple Sys"
 ```
 
-从 `purple-doc-bridge/` skill 目录运行。已有同名 note 或附件时默认停止；用户确认覆盖后追加 `--force`。
+从 `purple-doc-bridge/` skill 目录运行。仅替换已批准的笔记时加 `--force`。仅为保留原件加 `--attach-original` 时，同名同内容直接复用，内容不同时停止并报告。确认附件也可替换后再加 `--force-attachment`。目标写入失败时先核对哪些已落盘，重试时复用相同内容，避免重复回链。
 
 ## 验收标准
 
 - Export 产物必须是真实 `.docx` 文件，且最终路径存在。
-- Export 的 DOCX 正文不应出现 YAML frontmatter、原始 wikilink 语法或未展平 callout 标记。
+- Export 的普通正文不应出现 YAML frontmatter、原始 wikilink 语法或未展平 callout 标记。代码中的示例原样保留。
 - Export 中可解析的相对图片应进入 DOCX；无法解析的资源必须报告。
 - Import 产物必须落在 `03 Material/` 或用户确认的 Material 子路径。
 - Import 产物必须包含 H1 标题和 Purple Sys Material frontmatter。
@@ -138,7 +138,7 @@ python scripts/import_docx_to_material.py \
 - Import 正文应尽量是原生 Markdown：章节用 `##` / `###`，列表用 `1.` 或 `-`，中文上下文使用中文引号。
 - Import 普通正文不应残留 Word 转换痕迹；代码示例中的章节、编号、缩进和引号保持原样。
 - 任何回填 daily / log / project 的行为都必须来自用户明确授权。
-- 未经明确授权，不得用 `--force` 覆盖已有 DOCX、note 或附件。
+- 读回笔记、嵌入媒体、获准复制的附件和已授权的 Daily 回链。核对数值、单位与列表，核实获准覆盖的具体文件。
 
 脚本修改后，从本 skill 目录运行 `python -m unittest discover -s tests -v`。这些测试只使用临时目录，覆盖真实 DOCX、图片归属、字段类型、代码块、覆盖保护和回链去重。
 

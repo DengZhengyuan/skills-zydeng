@@ -1,0 +1,4 @@
+interface:
+  display_name: "每周文献速览"
+  short_description: "筛选流态化、黏性颗粒与硅碳论文，生成可勾选的黑白双语周报"
+  default_prompt: "请用 $weekly-papers 在本机生成下一期每周文献速览，按既定配额检索、查重和核实摘要，交付黑白 A4 PDF。"

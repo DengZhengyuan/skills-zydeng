@@ -1,0 +1,52 @@
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{etoolbox}
+\usepackage{pdflscape}
+\usepackage[most]{tcolorbox}
+\usepackage{lastpage}
+\usepackage{caption}
+\usepackage{fvextra}
+\usepackage{multirow}
+\AtBeginDocument{\hypersetup{hidelinks,colorlinks=false}}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},breaklines,breakanywhere,breaksymbolleft={}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{12pt}
+\setlength{\footskip}{26pt}
+\renewcommand{\arraystretch}{1.25}
+\AtBeginDocument{\fontsize{11.5}{19}\selectfont}
+\AtBeginEnvironment{longtable}{\fontsize{9.5}{14}\selectfont}
+\titleformat{\section}{\fontsize{18}{25}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\fontsize{14}{21}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\subsubsection}{\fontsize{12}{19}\selectfont\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{12pt}{10pt}
+\titlespacing*{\subsection}{0pt}{12pt}{7pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{5pt}
+\pretocmd{\section}{\Needspace{5\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{4\baselineskip}}{}{}
+\pretocmd{\subsubsection}{\Needspace{4\baselineskip}}{}{}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\raggedbottom
+\captionsetup{font=small,skip=5pt}
+\newcommand{\PrintTitle}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{8.5}{11}\selectfont\PrintTitle}
+\fancyfoot[C]{\fontsize{9}{12}\selectfont\thepage\,/\,\pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\newtcolorbox{printcallout}{breakable,colback=white,colframe=black!35,
+  boxrule=0.4pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt}
+\newcommand{\PrintContentsEntry}[2]{\par\begingroup
+  \fontsize{10.5}{16}\selectfont\noindent
+  \hyperref[#1]{#2\nobreak\hfill\pageref*{#1}}\par\endgroup}
+\newenvironment{printsources}{\begingroup\fontsize{9}{13}\selectfont
+  \setlength{\parskip}{5pt}}{\par\endgroup}
