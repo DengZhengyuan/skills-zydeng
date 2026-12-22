@@ -34,7 +34,8 @@ overview 是可独立阅读的一段正文，说明实质工作、结果及必�
 }
 ```
 
-- `kind` 与 `host_id` 必须显式提供，依据当前宿主确认。只接收 `kind` 为 `codex` 或 `work` 且 `host_id` 为 `local` 的本机来源，缺项不得猜填。
+- `kind` 与 `host_id` 必须显式提供，依据当前宿主确认。本机来源仅用 `kind=codex` 或 `kind=work` 且 `host_id=local`，缺项不得猜填。
+- 授权的跨来源补查中，ChatGPT 来源用 `kind=chatgpt`、`host_id=null`、`project_id` 为真实 ChatGPT 项目 ID 或 null。source 内另给 `is_work`（宿主布尔值）、`reviewed=true`（已核实实质工作）、`completed_at`（原始 completedAt，与 event_time 相同）。只用已完成的轮次，thread_id、turn_id 和 thread_title 均取原值。不传 cwd 或 thread_url，链接由程序生成。无项目工作单列，同名不同 ID 的本机与 ChatGPT 项目保持各自日志。通常用 result。同轮包含多次独立推送时，只有取得原消息时间和稳定 ID 才用 `progress:message_<原消息ID>`，completed_at 按对应消息完成时间填写。
 - 阶段标识只用英文字母、数字、连字符或下划线，如 `progress:qa`、`blocked:missing_source`。中文阶段名写在 `event_title` 或正文中。
 - `checkpoint`：开始用 `start`；最终交付用 `result`；中间用 `progress:<固定阶段名>` 或 `blocked:<固定阻塞名>`。同一事实重试保留相同标识；有新事实用新阶段名。补录最终交付也用 `result`，便于与实时记录去重。
 - 稳定身份是 `thread_id + turn_id + checkpoint`，不依赖容易改名的项目或对话标题。既有事件发生项目冲突时脚本拒绝复制，须保留原条目并写清归属更正。

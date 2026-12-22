@@ -85,6 +85,8 @@ def normalize_projects(raw):
 
 def resolve_project(source, projects):
     project_id = source.get('project_id')
+    if not project_id and source.get('kind') == 'chatgpt':
+        return 'unassigned:chatgpt', None, '无项目 ChatGPT 工作'
     if not project_id:
         m = re.search(r'/(?:\.chatgpt-projects)/(g-p-[^/]+)(?:/|$)', source.get('cwd', ''))
         if m:
@@ -111,6 +113,21 @@ def resolve_project(source, projects):
             p = best[0]
             return 'project:' + p['projectId'], p['projectId'], p['label']
     return 'unassigned:local', None, '无项目本机任务'
+
+
+def excluded(source, projects):
+    project_id = source.get('project_id')
+    if project_id in {'g-p-9eb74d9464ac8191beeef9e0b01699e0', 'g-p-6b16cdb015d88191b91013e44b7102b1',
+                      'local-50ee7c562be904f8520ec642f33ce9ec'}:
+        return True
+    labels = {p['label'] for p in projects if p.get('projectId') == project_id}
+    if labels.intersection({'家庭与个人', 'Obsidian'}):
+        return True
+    if source.get('cwd'):
+        cwd = Path(source['cwd']).resolve()
+        if cwd.is_relative_to(DEFAULT_ROOT.parents[1].resolve()):
+            return True
+    return False
 
 
 def filename(label):
@@ -143,6 +160,9 @@ def find_log(root, registry, key, label):
     for p in sorted(root.glob('*.md')):
         if frontmatter_value(p.read_text(), 'source_project_key') == key:
             return p
+    # A ChatGPT project and a local project may share a label, never an ID.
+    if key.startswith('project:g-p-') and (root / filename(label)).exists():
+        label += '（ChatGPT）'
     p = root / filename(label)
     if p.exists():
         suffix = hashlib.sha256(key.encode()).hexdigest()[:8]
@@ -154,7 +174,23 @@ def find_log(root, registry, key, label):
 
 def validate(payload):
     s = payload.get('source', {})
-    if not isinstance(s, dict) or s.get('host_id') != 'local' or s.get('kind') not in ('codex', 'work'):
+    if not isinstance(s, dict) or 'host_id' not in s:
+        raise ValueError('Explicit source.host_id required')
+    if s.get('kind') == 'chatgpt':
+        if s['host_id'] is not None or s.get('cwd') or s.get('reviewed') is not True:
+            raise ValueError('Only reviewed ChatGPT history with host_id=null is supported')
+        if not isinstance(s.get('is_work'), bool) or 'project_id' not in s:
+            raise ValueError('Provide is_work and project_id from thread metadata')
+        if s['project_id'] is not None and not re.fullmatch(r'g-p-[A-Za-z0-9_-]+', s['project_id']):
+            raise ValueError('Use the ChatGPT project ID, never a local project ID')
+        for k in ('thread_id', 'turn_id'):
+            if not re.fullmatch(r'[a-zA-Z0-9_-]+', s.get(k, '')):
+                raise ValueError('Invalid ChatGPT identifier')
+        if s.get('thread_url') or not re.fullmatch(r'result|progress:message_[A-Za-z0-9_-]+', payload.get('checkpoint', '')):
+            raise ValueError('Only completed turns with a generated link may be reviewed')
+        if timestamp(s.get('completed_at')) != timestamp(payload.get('event_time')):
+            raise ValueError('Use original completedAt for ChatGPT history')
+    elif s.get('host_id') != 'local' or s.get('kind') not in ('codex', 'work'):
         raise ValueError('Explicit source.host_id=local and source.kind=codex or work are required')
     for key in ('thread_id', 'turn_id', 'thread_title'):
         if not isinstance(s.get(key), str) or not s[key].strip():
@@ -210,6 +246,12 @@ def append(root, payload):
         registry_path = root / '_state/project-registry.json'
         registry = read_json(registry_path, {})
         key, project_id, label = resolve_project(source, projects)
+        if source.get('kind') == 'chatgpt':
+            if project_id and not any(row.get('projectId') == project_id and row.get('projectKind') == 'chatgpt'
+                                      for row in projects):
+                raise ValueError('Unknown ChatGPT project, refresh projects before review')
+            if excluded(source, projects):
+                raise ValueError('Excluded project')
         # Locate an existing event across logs first, so a later project correction
         # cannot silently record the same event twice.
         existing_path = None
@@ -238,7 +280,7 @@ def append(root, payload):
                      'source_project_name': label, 'created': event_time.date().isoformat(),
                      'related_projects': []}
             text = '---\n' + ''.join(k + ': ' + json.dumps(v, ensure_ascii=False) + '\n' for k, v in props.items())
-            text += '---\n\n# AI Log ' + label + '\n\n本文件按原始工作时间记录本机 AI 工作。来源项目与 Purple 项目分别组织，关联链接写在具体条目中。\n\n'
+            text += '---\n\n# AI Log ' + label + '\n\n本文件按原始工作时间记录 AI 工作。来源项目与 Purple 项目分别组织，关联链接写在具体条目中。\n\n'
         seen = []
         for match in START.finditer(text):
             meta = json.loads(match.group(1))
@@ -258,10 +300,14 @@ def append(root, payload):
         url = source.get('thread_url') or 'codex://threads/' + source['thread_id']
         if not re.match(r'^(codex://threads/|https://chatgpt\.com/c/)', url) or re.search(r'[\r\n<>]', url):
             raise ValueError('Invalid source thread URL')
+        if source['kind'] == 'chatgpt':
+            url = 'https://chatgpt.com/c/' + source['thread_id']
+            meta.update(kind='chatgpt', is_work=source['is_work'])
         meta['thread_title'] = source['thread_title']
         block = '<!-- purple-ai-log: ' + json.dumps(meta, ensure_ascii=True) + ' -->\n'
         block += '## ' + event_time.strftime('%Y-%m-%d %H:%M:%S') + '｜' + title + '\n\n'
-        block += '来源：' + source['kind'].capitalize() + ' · 项目：' + label + ' · [原对话](<' + url + '>)\n\n'
+        display = 'ChatGPT' if source['kind'] == 'chatgpt' else source['kind'].capitalize()
+        block += '来源：' + display + ' · 项目：' + label + ' · [原对话](<' + url + '>)\n\n'
         if related:
             block += '关联 Purple 项目：' + '、'.join('[[' + n + ']]' for n in related) + '\n\n'
         block += payload['overview'].strip() + '\n\n'

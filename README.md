@@ -16,7 +16,7 @@
 | 技能 | 使用范围 |
 |---|---|
 | [purple-action-board](purple-skills/purple-action-board/SKILL.md) | 审阅行动和学生沟通候选，按确认范围更新面板。 |
-| [purple-ai-log](purple-skills/purple-ai-log/SKILL.md) | 依来源项目的约定记录获授权的本机 AI 工作。Obsidian 项目默认免记。 |
+| [purple-ai-log](purple-skills/purple-ai-log/SKILL.md) | 按来源记录本机工作，按授权从 ChatGPT 和 Codex 补查实质进展。Obsidian 项目默认免记。 |
 | [purple-doc-bridge](purple-skills/purple-doc-bridge/SKILL.md) | 在 Markdown 和 Word 之间转换，分别核对笔记和原始附件的覆盖范围。 |
 | [purple-meeting-record](purple-skills/purple-meeting-record/SKILL.md) | 整理会议或报告、校订逐字稿，依事项选择和授权回填。 |
 | [purple-periodic](purple-skills/purple-periodic/SKILL.md) | 整理 Daily、周报、月报与归档，核对周期覆盖和印前版本。 |
